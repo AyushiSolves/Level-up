@@ -188,6 +188,10 @@ export const GameStateProvider = ({ children }) => {
   const dailyGoal = 2;
   const todayXP = today.date === getLocalDateKey() ? today.xp : 0;
   const isDailyUnlocked = todayXP >= dailyGoal;
+  const nextShopGoal =
+    inventory
+      .filter(item => !item.unlocked && typeof item.price === 'number')
+      .sort((a, b) => a.price - b.price)[0] || null;
 
   // Reset today's counter automatically if local midnight passes while the tab stays open
   useEffect(() => {
@@ -323,13 +327,19 @@ export const GameStateProvider = ({ children }) => {
       setActiveDays(prev => prev + 1);
     }
 
-    // 5. Nova speech update with daily 2/2 gate cues
+    const shopCue = nextShopGoal
+      ? nextSpendable >= nextShopGoal.price
+        ? `Ready to buy ${nextShopGoal.name} (${nextShopGoal.price} XP)!`
+        : `${nextSpendable} / ${nextShopGoal.price} XP for ${nextShopGoal.name}`
+      : 'All Shop items owned!';
+
+    // 5. Nova speech update with daily 2/2 gate & next-item progress cues
     if (nextDayXP === 1) {
-      setNovaSpeech(`1/2 today: 1 more task to unlock Shop! (+1 XP & +1 ${mainAttrKey.toUpperCase()} earned)`);
+      setNovaSpeech(`1/2 today: 1 more task to unlock Shop! (${shopCue})`);
     } else if (prevDayXP < dailyGoal && nextDayXP === dailyGoal) {
-      setNovaSpeech(`2/2 today! Shop & Arcade Hall unlocked for today.`);
+      setNovaSpeech(`2/2 today! Shop & Arcade Hall unlocked for today. (${shopCue})`);
     } else {
-      setNovaSpeech(`Outstanding! +1 XP and +1 ${mainAttrKey.toUpperCase()} earned for completing ${questTitle}!`);
+      setNovaSpeech(`Outstanding! +1 XP and +1 ${mainAttrKey.toUpperCase()} earned for ${questTitle}. (${shopCue})`);
     }
 
     const existingHistory = history.find(entry => entry.date === dateKey);
@@ -408,10 +418,10 @@ export const GameStateProvider = ({ children }) => {
 
     const completionToastMessage =
       nextDayXP === 1
-        ? `1/2 today: 1 more task to unlock Shop (+1 XP)`
+        ? `1/2 today: 1 more task to unlock Shop • ${shopCue}`
         : prevDayXP < dailyGoal && nextDayXP === dailyGoal
-        ? `2/2 today! Shop & Arcade Hall unlocked (+1 XP)`
-        : `+1 XP & +1 ${mainAttrKey.toUpperCase()} — ${questTitle} completed!`;
+        ? `2/2 today! Shop & Arcade Hall unlocked • ${shopCue}`
+        : `+1 XP — ${questTitle} • ${shopCue}`;
 
     addToast(
       completionToastMessage,
@@ -589,6 +599,34 @@ export const GameStateProvider = ({ children }) => {
     setAddQuestModalOpen(false);
   };
 
+  const buyItem = (itemId) => {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return { ok: false, reason: 'not_found' };
+    if (item.unlocked) return { ok: false, reason: 'already_owned' };
+
+    if (!isDailyUnlocked) {
+      addToast(`Complete 2 tasks today to open Shop (${spendableXP} XP ready)`, 'info');
+      return { ok: false, reason: 'daily_locked' };
+    }
+
+    if (spendableXP < item.price) {
+      addToast(`Need ${item.price - spendableXP} more XP for ${item.name} (${spendableXP}/${item.price} XP)`, 'info');
+      return { ok: false, reason: 'insufficient_xp' };
+    }
+
+    soundFX.playPowerUp();
+    const nextSpendable = spendableXP - item.price;
+    setSpendableXP(nextSpendable);
+    setLastCompletionUndo(null);
+    setToasts(prev => prev.filter(t => !t.undoAction));
+    setInventory(prevInv =>
+      prevInv.map(i => (i.id === itemId ? { ...i, unlocked: true } : i))
+    );
+    setNovaSpeech(`Unlocked ${item.name} for ${item.price} XP! Equip it now or keep it in your Bag.`);
+    addToast(`Purchased ${item.name} (-${item.price} XP)!`, 'xp');
+    return { ok: true, item: { ...item, unlocked: true } };
+  };
+
   const equipItem = (itemId) => {
     soundFX.playClick();
     const item = inventory.find(i => i.id === itemId);
@@ -614,6 +652,31 @@ export const GameStateProvider = ({ children }) => {
     }));
 
     addToast(`Equipped ${item.name}!`, 'info');
+  };
+
+  const unequipItem = (itemId) => {
+    soundFX.playClick();
+    const item = inventory.find(i => i.id === itemId);
+    if (!item || !item.unlocked || !item.equipped) return;
+
+    const categoryKey = item.category.toLowerCase().replace(/s$/, '');
+
+    setInventory(prevInv =>
+      prevInv.map(i => (i.id === itemId ? { ...i, equipped: false } : i))
+    );
+
+    setPlayer(prev => {
+      const nextEquipped = { ...(prev.equipped || {}) };
+      if (nextEquipped[categoryKey] === itemId) {
+        delete nextEquipped[categoryKey];
+      }
+      return {
+        ...prev,
+        equipped: nextEquipped
+      };
+    });
+
+    addToast(`Unequipped ${item.name}.`, 'info');
   };
 
   const toggleSound = () => {
@@ -643,6 +706,7 @@ export const GameStateProvider = ({ children }) => {
         skillTrees,
         worldStations,
         inventory,
+        nextShopGoal,
         activeTab,
         setActiveTab,
         toasts,
@@ -669,7 +733,9 @@ export const GameStateProvider = ({ children }) => {
         undoQuestCompletion,
         activateQuestMomentum,
         createCustomQuest,
+        buyItem,
         equipItem,
+        unequipItem,
         addToast,
         aiCoachPrompts: AI_COACH_PROMPTS
       }}

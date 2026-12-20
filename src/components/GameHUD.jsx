@@ -29,6 +29,7 @@ export const GameHUD = () => {
     todayXP,
     dailyGoal,
     isDailyUnlocked,
+    nextShopGoal,
     activeTab,
     setActiveTab,
     energyLevel,
@@ -129,7 +130,13 @@ export const GameHUD = () => {
 
             <div
               onClick={() => setActiveTab('inventory')}
-              title="Spendable XP (Shop Wallet)"
+              title={
+                nextShopGoal
+                  ? `Wallet: ${spendableXP} XP • ${spendableXP} / ${nextShopGoal.price} XP for ${nextShopGoal.name} • ${
+                      isDailyUnlocked ? 'Shop unlocked (2/2)' : `Shop locked (${todayXP}/${dailyGoal} today)`
+                    }`
+                  : `Wallet: ${spendableXP} XP • All Shop items owned`
+              }
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0d1226]/90 border border-amber-500/40 text-amber-300 text-xs font-heading font-bold shadow-md cursor-pointer hover:border-amber-400 transition-colors"
             >
               <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />

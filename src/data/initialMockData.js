@@ -507,21 +507,10 @@ export const WORLD_STATIONS = [
 
 export const INITIAL_INVENTORY = [
   {
-    id: "outfit-explorer",
-    name: "Explorer Jacket",
-    category: "Outfits",
-    levelRequired: 25,
-    unlocked: false,
-    equipped: false,
-    rarity: "Epic",
-    imageStyle: "from-cyan-500/20 to-blue-600/30 border-cyan-500/50",
-    description: "Futuristic weather-proof jacket designed for digital pioneers. Unlocked upon reaching Level 25."
-  },
-  {
     id: "outfit-casual",
     name: "Student Futuristic Hoodie",
     category: "Outfits",
-    levelRequired: 1,
+    price: 3,
     unlocked: false,
     equipped: false,
     rarity: "Common",
@@ -529,21 +518,10 @@ export const INITIAL_INVENTORY = [
     description: "Sleek dark hoodie with integrated glowing LED trim."
   },
   {
-    id: "outfit-cyberhoodie",
-    name: "Cyber Alchemist Hoodie",
-    category: "Outfits",
-    levelRequired: 30,
-    unlocked: false,
-    equipped: false,
-    rarity: "Legendary",
-    imageStyle: "from-purple-600/20 to-pink-600/30 border-purple-500/50",
-    description: "Infused with reactive light filaments that respond to focus."
-  },
-  {
     id: "acc-backpack",
     name: "Tactical Tech Backpack",
     category: "Accessories",
-    levelRequired: 1,
+    price: 9,
     unlocked: false,
     equipped: false,
     rarity: "Common",
@@ -551,32 +529,10 @@ export const INITIAL_INVENTORY = [
     description: "Holds all essential portable dev equipment."
   },
   {
-    id: "acc-glasses",
-    name: "AR HUD Visor",
-    category: "Accessories",
-    levelRequired: 20,
-    unlocked: false,
-    equipped: false,
-    rarity: "Rare",
-    imageStyle: "from-cyan-400/20 to-cyan-600/30 border-cyan-400/50",
-    description: "Displays real-time ambient stats and quest markers."
-  },
-  {
-    id: "acc-vr",
-    name: "Neural Sync Goggles",
-    category: "Accessories",
-    levelRequired: 28,
-    unlocked: false,
-    equipped: false,
-    rarity: "Epic",
-    imageStyle: "from-amber-500/20 to-red-600/30 border-amber-500/50",
-    description: "Direct brain-computer interface for deep work flow."
-  },
-  {
     id: "pet-cybercat",
     name: "Neon Companion Cat",
     category: "Pets",
-    levelRequired: 1,
+    price: 18,
     unlocked: false,
     equipped: false,
     rarity: "Rare",
@@ -584,37 +540,26 @@ export const INITIAL_INVENTORY = [
     description: "Loyal synthetic feline companion that purrs when quests finish."
   },
   {
-    id: "pet-drone",
-    name: "Aero Scout Drone",
-    category: "Pets",
-    levelRequired: 35,
-    unlocked: false,
-    equipped: false,
-    rarity: "Legendary",
-    imageStyle: "from-cyan-500/20 to-emerald-600/30 border-cyan-400/50",
-    description: "Hovers silently overhead, scanning for upcoming quest opportunities."
-  },
-  {
-    id: "bg-loft",
-    name: "Cyber Study Loft",
-    category: "Backgrounds",
-    levelRequired: 1,
-    unlocked: false,
-    equipped: false,
-    rarity: "Common",
-    imageStyle: "from-slate-900 to-slate-950 border-slate-700",
-    description: "Cozy modern apartment overlooking a glowing futuristic city."
-  },
-  {
-    id: "bg-sanctuary",
-    name: "Neon Zen Garden",
-    category: "Backgrounds",
-    levelRequired: 30,
+    id: "outfit-explorer",
+    name: "Explorer Jacket",
+    category: "Outfits",
+    price: 50,
     unlocked: false,
     equipped: false,
     rarity: "Epic",
-    imageStyle: "from-emerald-950 to-teal-950 border-emerald-500/50",
-    description: "Peaceful digital sanctuary featuring bioluminescent flora."
+    imageStyle: "from-cyan-500/20 to-blue-600/30 border-cyan-500/50",
+    description: "Futuristic weather-proof jacket designed for digital pioneers."
+  },
+  {
+    id: "acc-glasses",
+    name: "AR HUD Visor",
+    category: "Accessories",
+    price: 100,
+    unlocked: false,
+    equipped: false,
+    rarity: "Rare",
+    imageStyle: "from-cyan-400/20 to-cyan-600/30 border-cyan-400/50",
+    description: "Displays real-time ambient stats and quest markers."
   }
 ];
 
