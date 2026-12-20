@@ -6,7 +6,6 @@ import { LevelUpModal } from './components/LevelUpModal';
 import { AICoachModal } from './components/AICoachModal';
 import { AddQuestModal } from './components/AddQuestModal';
 import { FrictionCrusherModal } from './components/FrictionCrusherModal';
-import { ProofVerificationModal } from './components/ProofVerificationModal';
 import { ToastNotification } from './components/ToastNotification';
 
 import { HomePage } from './pages/HomePage';
@@ -20,9 +19,7 @@ const MainContent = () => {
   const {
     activeTab,
     frictionModalQuest,
-    setFrictionModalQuest,
-    proofModalQuest,
-    setProofModalQuest
+    setFrictionModalQuest
   } = useGameState();
 
   const renderTab = () => {
@@ -67,11 +64,6 @@ const MainContent = () => {
         quest={frictionModalQuest}
         isOpen={Boolean(frictionModalQuest)}
         onClose={() => setFrictionModalQuest(null)}
-      />
-      <ProofVerificationModal
-        quest={proofModalQuest}
-        isOpen={Boolean(proofModalQuest)}
-        onClose={() => setProofModalQuest(null)}
       />
       <ToastNotification />
     </div>

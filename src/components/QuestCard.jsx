@@ -10,8 +10,6 @@ import {
   CheckCircle2,
   Zap,
   Timer,
-  ShieldCheck,
-  Brain,
   Flame
 } from 'lucide-react';
 
@@ -24,25 +22,32 @@ const ICON_MAP = {
 };
 
 export const QuestCard = ({ quest }) => {
-  const { energyLevel, completeQuest, setFrictionModalQuest, setProofModalQuest } = useGameState();
+  const { energyLevel, completeQuest, setFrictionModalQuest } = useGameState();
   const Icon = ICON_MAP[quest.icon] || Target;
 
   // Resolve current active variant according to energyLevel
   const variant = quest.variants ? (quest.variants[energyLevel] || quest.variants.balanced) : null;
   const title = variant ? variant.title : quest.name;
   const description = variant ? variant.description : quest.description;
-  const xpReward = variant ? variant.xp : (quest.xp || 40);
   const skillBonus = variant ? variant.skillBonus : quest.skillBonus;
-  const attributes = variant ? variant.attributes : { intelligence: 5, discipline: 5 };
-  const requiresProof = variant ? variant.requiresProof : (quest.category === 'Coding' || quest.category === 'Knowledge');
+  const fallbackAttr =
+    quest.category === 'Coding' || quest.category === 'Knowledge'
+      ? 'intelligence'
+      : quest.category === 'Fitness'
+      ? 'strength'
+      : quest.category === 'Creativity'
+      ? 'creativity'
+      : quest.category === 'Communication'
+      ? 'communication'
+      : 'discipline';
+  const primaryAttr =
+    quest.attribute ||
+    (variant?.attributes ? Object.keys(variant.attributes)[0] : null) ||
+    fallbackAttr;
 
   const handleActionClick = (e) => {
     if (quest.completed) return;
-    if (requiresProof) {
-      setProofModalQuest(quest);
-    } else {
-      completeQuest(quest.id, e);
-    }
+    completeQuest(quest.id, e);
   };
 
   const energyTagColor = {
@@ -101,12 +106,10 @@ export const QuestCard = ({ quest }) => {
                 </span>
               )}
 
-              {/* Attribute Boost Pills */}
-              {attributes && Object.entries(attributes).map(([attr, val]) => (
-                <span key={attr} className="text-[10px] text-amber-300 font-cyber font-bold bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-600/30">
-                  +{val} {attr.toUpperCase().slice(0, 3)}
-                </span>
-              ))}
+              {/* Attribute Boost Pill */}
+              <span className="text-[10px] text-amber-300 font-cyber font-bold bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-600/30">
+                +1 {primaryAttr.toUpperCase().slice(0, 3)}
+              </span>
 
               <span className="text-[10px] text-purple-300 font-cyber font-semibold">
                 {skillBonus}
@@ -128,7 +131,7 @@ export const QuestCard = ({ quest }) => {
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
           <div className="flex items-center gap-1 font-heading font-extrabold text-sm text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg">
             <Zap className="w-4 h-4 fill-amber-400 text-amber-400" />
-            <span>+{xpReward} XP</span>
+            <span>+1 XP</span>
           </div>
 
           {quest.completed ? (
@@ -161,27 +164,15 @@ export const QuestCard = ({ quest }) => {
                 )}
               </button>
 
-              {/* Selective Action Button */}
-              {requiresProof ? (
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.03 }}
-                  onClick={handleActionClick}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-heading font-bold text-xs tracking-wider uppercase transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <ShieldCheck className="w-4 h-4 fill-black text-black" />
-                  <span>VERIFY PROOF TO COMPLETE</span>
-                </motion.button>
-              ) : (
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.03 }}
-                  onClick={handleActionClick}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-heading font-bold text-xs tracking-wider uppercase transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>COMPLETE QUEST</span>
-                </motion.button>
-              )}
+              {/* Complete Quest Action */}
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.03 }}
+                onClick={handleActionClick}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-heading font-bold text-xs tracking-wider uppercase transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>COMPLETE QUEST</span>
+              </motion.button>
             </div>
           )}
         </div>

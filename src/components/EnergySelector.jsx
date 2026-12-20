@@ -7,7 +7,7 @@ export const EnergySelector = () => {
 
   const handleSelect = (level) => {
     setEnergyLevel(level);
-    const label = level === 'low' ? 'Low Energy Restorative Mode' : level === 'high' ? 'High Energy Boss Sprint' : 'Balanced Energy Mode';
+    const label = level === 'low' ? 'Low Energy Restorative Mode' : level === 'high' ? 'High Energy Sprint' : 'Balanced Energy Mode';
     addToast(`Activated: ${label}`, 'info');
   };
 

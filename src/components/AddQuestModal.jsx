@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, X, Plus, ShieldCheck, Sparkles } from 'lucide-react';
+import { Swords, X, Plus, Zap } from 'lucide-react';
 
 export const AddQuestModal = () => {
   const { addQuestModalOpen, setAddQuestModalOpen, createCustomQuest } = useGameState();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Coding');
-  const [xp, setXp] = useState('35');
 
   if (!addQuestModalOpen) return null;
 
@@ -16,13 +15,9 @@ export const AddQuestModal = () => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    // Nova AI XP Clamping & Balancing (Max 75 XP per custom quest)
-    const clampedXP = Math.min(75, Math.max(15, parseInt(xp) || 35));
-
-    createCustomQuest({ name, description, category, xp: clampedXP });
+    createCustomQuest({ name, description, category });
     setName('');
     setDescription('');
-    setXp('35');
   };
 
   return (
@@ -104,23 +99,19 @@ export const AddQuestModal = () => {
 
               <div>
                 <label className="block text-xs font-cyber font-bold text-cyan-400 uppercase tracking-wider mb-1">
-                  TARGET XP REWARD
+                  REWARD
                 </label>
-                <input
-                  type="number"
-                  min="15"
-                  max="75"
-                  value={xp}
-                  onChange={e => setXp(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-amber-400 font-heading font-bold focus:outline-none focus:border-cyan-400"
-                />
+                <div className="w-full bg-slate-900 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-xs text-amber-400 font-heading font-bold flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  <span>+1 XP (Flat)</span>
+                </div>
               </div>
             </div>
 
-            {/* Anti-Cheat Clamping Notice */}
-            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2 text-[10px] font-cyber text-amber-400">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-cyan-400" />
-              <span>NOVA AI AUTO-BALANCING: Custom quest XP is clamped to max 75 XP to maintain co-op boss raid & progression integrity.</span>
+            {/* Flat 1 XP Notice */}
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2 text-[10px] font-cyber text-cyan-300">
+              <Zap className="w-4 h-4 shrink-0 text-amber-400" />
+              <span>FLAT 1 XP SYSTEM: Every completed real-world task awards +1 Spendable XP, +1 Lifetime XP, and +1 Attribute point.</span>
             </div>
 
             <div className="pt-2 flex justify-end gap-3">

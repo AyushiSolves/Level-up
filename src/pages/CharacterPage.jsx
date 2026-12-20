@@ -25,7 +25,7 @@ const ATTR_ICONS = {
 };
 
 export const CharacterPage = () => {
-  const { player, inventory } = useGameState();
+  const { player, inventory, spendableXP, lifetimeXP, levelProgressXP, levelTargetXP } = useGameState();
 
   const equippedItems = inventory.filter(i => i.equipped);
   const attributesList = player.attributes ? Object.entries(player.attributes) : [];
@@ -50,8 +50,11 @@ export const CharacterPage = () => {
               LEVEL {player.level}
             </span>
             <span className="font-heading font-bold text-xl text-slate-100">{player.title}</span>
-            <span className="text-xs text-amber-400 font-cyber flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 fill-amber-400" /> {player.currentXP} / {player.maxXP} XP
+            <span className="text-xs text-cyan-300 font-cyber flex items-center gap-1">
+              <Zap className="w-3.5 h-3.5 fill-cyan-400 text-cyan-400" /> {levelProgressXP} / {levelTargetXP} XP (Lifetime: {lifetimeXP} XP)
+            </span>
+            <span className="text-xs text-amber-400 font-cyber bg-amber-950/50 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
+              Wallet: {spendableXP} XP
             </span>
           </div>
 

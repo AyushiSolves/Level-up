@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Timer, CheckCircle2, X, Sparkles, Flame, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Zap, Timer, CheckCircle2, X, Flame } from 'lucide-react';
 import { soundFX } from '../utils/audioFX';
 
 export const FrictionCrusherModal = ({ quest, isOpen, onClose }) => {
   const {
-    energyLevel,
     completeQuest,
-    activateQuestMomentum,
-    setProofModalQuest
+    activateQuestMomentum
   } = useGameState();
 
   const [timeLeft, setTimeLeft] = useState(120); // 2 minutes
@@ -42,10 +40,6 @@ export const FrictionCrusherModal = ({ quest, isOpen, onClose }) => {
 
   if (!isOpen || !quest) return null;
 
-  const variant = quest.variants ? (quest.variants[energyLevel] || quest.variants.balanced) : null;
-  const questXP = variant ? variant.xp : (quest.xp || 40);
-  const requiresProof = variant ? variant.requiresProof : (quest.category === 'Coding' || quest.category === 'Knowledge');
-
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -70,14 +64,6 @@ export const FrictionCrusherModal = ({ quest, isOpen, onClose }) => {
   const handleFinalComplete = (e) => {
     completeQuest(quest.id, e);
     onClose();
-  };
-
-  // Switch to proof submission modal for tasks requiring AST / reading verification
-  const handleGoToProof = () => {
-    onClose();
-    setTimeout(() => {
-      setProofModalQuest(quest);
-    }, 150);
   };
 
   return (
@@ -130,10 +116,10 @@ export const FrictionCrusherModal = ({ quest, isOpen, onClose }) => {
                   <Flame className="w-9 h-9 fill-amber-400 text-amber-400 animate-pulse" />
                 </div>
                 <h3 className="font-heading font-black text-xl text-amber-300">
-                  MOMENTUM UNLOCKED! (+15 XP Spark Claimed)
+                  MOMENTUM UNLOCKED!
                 </h3>
                 <p className="text-xs text-slate-300 font-sans max-w-sm">
-                  You successfully shattered task aversion! Your momentum is now active. Now continue working on your mission.
+                  You broke past procrastination! Keep going and finish the task to claim your +1 XP.
                 </p>
               </div>
             )}
@@ -162,41 +148,20 @@ export const FrictionCrusherModal = ({ quest, isOpen, onClose }) => {
             {/* Action Buttons Phase 2: Post-Momentum Options (Quest DOES NOT auto-complete) */}
             {momentumUnlocked && (
               <div className="space-y-2.5 pt-2">
-                {requiresProof ? (
-                  <>
-                    <button
-                      onClick={handleGoToProof}
-                      className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-heading font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                    >
-                      <ShieldCheck className="w-4 h-4 fill-black" />
-                      <span>SUBMIT PROOF (IF TASK IS COMPLETED) &rarr;</span>
-                    </button>
+                <button
+                  onClick={handleFinalComplete}
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-black font-heading font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>I HAVE COMPLETED THE ENTIRE TASK — CLAIM +1 XP</span>
+                </button>
 
-                    <button
-                      onClick={onClose}
-                      className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-cyan-300 font-cyber font-bold text-xs tracking-wider uppercase cursor-pointer transition-all"
-                    >
-                      CONTINUE DEEP WORK (I'LL SUBMIT PROOF LATER)
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      onClick={handleFinalComplete}
-                      className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-black font-heading font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>I HAVE COMPLETED THE ENTIRE TASK — CLAIM +{questXP} XP</span>
-                    </button>
-
-                    <button
-                      onClick={onClose}
-                      className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-300 hover:text-amber-300 font-cyber font-bold text-xs tracking-wider uppercase cursor-pointer transition-all"
-                    >
-                      KEEP WORKING (DO NOT COMPLETE QUEST YET)
-                    </button>
-                  </>
-                )}
+                <button
+                  onClick={onClose}
+                  className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-300 hover:text-amber-300 font-cyber font-bold text-xs tracking-wider uppercase cursor-pointer transition-all"
+                >
+                  KEEP WORKING (DO NOT COMPLETE QUEST YET)
+                </button>
               </div>
             )}
           </div>

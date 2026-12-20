@@ -46,7 +46,7 @@ export const AICoachModal = () => {
       if (energyLevel === 'low') {
         novaResponse = `Under LOW ENERGY MODE: Your objective is restorative consistency without cognitive burnout. Focus on completing the "Python Syntax Review" (5-min micro-step) and "Gentle Mobility" to build your daily focus habit.`;
       } else if (energyLevel === 'high') {
-        novaResponse = `Under HIGH SPRINT MODE: Your energy reserves are primed! Immense leverage awaits in "Python Deep Sprint" (+75 XP, +18 INT) and "45-min High-Intensity Circuit". These deal maximum critical damage (+150 DMG) to the Procrastination Behemoth!`;
+        novaResponse = `Under HIGH SPRINT MODE: Your energy reserves are primed! Tackle a deep-focus sprint like "Solve 4 Python Problems (Sprint)" or "High-Intensity Power Circuit (30m)" (+1 XP and +1 attribute point per completed task).`;
       } else {
         novaResponse = `Under BALANCED MODE: Your active skill node is "${activeNode.title}" (${activeNode.percentage}%). Complete "Python Algorithm Practice" and 20 pages of "Knowledge Reading" to push this node toward 100% Mastery.`;
       }
@@ -68,7 +68,7 @@ Momentum crushes friction. Complete Step 1 right now to activate the Friction Cr
       novaResponse = `You are currently in ${energyLevel.toUpperCase()} MODE:
 • Low Mode: Scales quests down to 5-minute micro-steps. Zero guilt, perfect for tired days.
 • Balanced Mode: 30-45 min standard quests with steady XP and attribute gains.
-• High Sprint: Sprints with +25% bonus XP and amplified damage against world bosses.
+• High Sprint: Deep-focus sprint tasks (+1 XP per completed task, same across all modes).
 You can switch modes anytime using the stamina toggle in your top HUD!`;
     }
 
@@ -90,10 +90,9 @@ You can switch modes anytime using the stamina toggle in your top HUD!`;
     // Contextual goal breakdown response
     const intelligentDeconstruction = `Nova AI Analysis for "${userMsg}":
 Based on your Level ${player.level} profile (${energyLevel.toUpperCase()} mode), here is your 3-step action roadmap:
-1. Starter Quest (+25 XP, +5 DIS): Spend 3 minutes defining your MVP definition of done.
-2. Core Sprint (+50 XP, +10 INT): Build the primary module or outline without distractions (30m).
-3. Verification (+10 Bonus XP): Submit proof of implementation to Nova AI.
-Would you like me to add this as a custom daily quest?`;
+1. Starter Step (2 min): Open your workspace and define the smallest next action.
+2. Core Focus Block (25-30m): Build the primary module or outline without distractions.
+3. Finish & Log (+1 XP): Mark the task complete in your Mission Log to earn +1 Spendable XP and +1 Lifetime XP.`;
 
     setMessages(prev => [
       ...prev,

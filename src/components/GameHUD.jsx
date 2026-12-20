@@ -23,6 +23,9 @@ import sanctuaryBg from '../assets/sanctuary-bg.jpg';
 export const GameHUD = () => {
   const {
     player,
+    spendableXP,
+    levelProgressXP,
+    levelTargetXP,
     activeTab,
     setActiveTab,
     energyLevel,
@@ -36,7 +39,7 @@ export const GameHUD = () => {
   const [energyMenuOpen, setEnergyMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const percentage = Math.min(100, Math.round((player.currentXP / player.maxXP) * 100));
+  const percentage = Math.min(100, Math.round((levelProgressXP / levelTargetXP) * 100));
 
   const navItems = [
     { id: 'home', label: 'Sanctuary', icon: Home },
@@ -97,7 +100,7 @@ export const GameHUD = () => {
                   Lv. {player.level}
                 </span>
                 <span className="text-[10px] text-purple-300 font-mono hidden sm:inline">
-                  {player.currentXP} / {player.maxXP} XP
+                  {levelProgressXP} / {levelTargetXP} XP
                 </span>
               </div>
 
@@ -112,13 +115,23 @@ export const GameHUD = () => {
               </div>
             </div>
 
-            {/* Title Pill (Crown Dreamer) */}
+            {/* Title Pill & Spendable Wallet Pill */}
             <div
               onClick={() => setActiveTab('character')}
               className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121026]/90 border border-purple-500/40 text-slate-100 text-xs font-heading font-bold shadow-md shadow-purple-950/40 cursor-pointer hover:border-purple-400 transition-colors"
             >
               <span className="text-amber-400 text-xs">👑</span>
               <span>{player.title || "Dreamer"}</span>
+            </div>
+
+            <div
+              onClick={() => setActiveTab('inventory')}
+              title="Spendable XP (Shop Wallet)"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0d1226]/90 border border-amber-500/40 text-amber-300 text-xs font-heading font-bold shadow-md cursor-pointer hover:border-amber-400 transition-colors"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+              <span className="hidden sm:inline">Wallet:</span>
+              <span>{spendableXP} XP</span>
             </div>
           </div>
 
@@ -209,7 +222,7 @@ export const GameHUD = () => {
                     >
                       <span className="flex items-center gap-2">
                         <span>🔥</span>
-                        <span>High Sprint (+25% XP)</span>
+                        <span>High Sprint</span>
                       </span>
                       {energyLevel === 'high' && <Check className="w-3.5 h-3.5 text-amber-400" />}
                     </button>
@@ -257,7 +270,7 @@ export const GameHUD = () => {
                     <div className="space-y-2 mt-2 max-h-56 overflow-y-auto">
                       <div className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
                         <span className="text-cyan-400 font-bold block text-[10px]">MISSION DISPATCH</span>
-                        <p className="text-slate-300 text-xs mt-0.5">Level Up Your Skills: Reach Level 25 (+300 XP)</p>
+                        <p className="text-slate-300 text-xs mt-0.5">Every completed task awards +1 XP. Reach 25 Lifetime XP per level.</p>
                       </div>
                     </div>
                   </motion.div>

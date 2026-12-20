@@ -24,6 +24,9 @@ import sanctuaryBg from '../assets/sanctuary-bg.jpg';
 export const SanctuaryWorld = () => {
   const {
     player,
+    spendableXP,
+    levelProgressXP,
+    levelTargetXP,
     quests,
     worldStations,
     energyLevel,
@@ -31,7 +34,6 @@ export const SanctuaryWorld = () => {
     novaSpeech,
     setActiveTab,
     setAiModalOpen,
-    setProofModalQuest,
     setFrictionModalQuest,
     soundEnabled,
     toggleSound,
@@ -51,19 +53,12 @@ export const SanctuaryWorld = () => {
 
   const handlePetCat = () => {
     soundFX.playPowerUp();
-    addToast("🐱 Luna the Sanctuary Cat purrs happily. +5 Serenity & Warmth!", "xp", 5);
+    addToast("🐱 Luna the Sanctuary Cat purrs happily.", "info");
   };
 
   const handleQuestClick = (quest) => {
     soundFX.playClick();
-    const variant = quest.variants ? (quest.variants[energyLevel] || quest.variants.balanced) : null;
-    const requiresProof = variant ? variant.requiresProof : (quest.category === 'Coding' || quest.category === 'Knowledge');
-
-    if (requiresProof) {
-      setProofModalQuest(quest);
-    } else {
-      setFrictionModalQuest(quest);
-    }
+    setFrictionModalQuest(quest);
   };
 
   const handleSelectEnergy = (mode) => {
@@ -101,7 +96,7 @@ export const SanctuaryWorld = () => {
             soundFX.playClick();
             setActiveTab('character');
           }}
-          title={`Hero Profile: Lv. ${player.level} ${player.title} (${player.currentXP}/${player.maxXP} XP)`}
+          title={`Hero Profile: Lv. ${player.level} ${player.title} (${levelProgressXP}/${levelTargetXP} XP • Wallet: ${spendableXP} XP)`}
           className="absolute rounded-2xl hover:bg-purple-500/15 cursor-pointer transition-colors"
           style={{ left: '1.5%', top: '1.5%', width: '23%', height: '8.5%' }}
         />
@@ -110,7 +105,7 @@ export const SanctuaryWorld = () => {
         <div
           onClick={() => {
             soundFX.playQuestComplete();
-            addToast("LEVEL UP: Grow • Progress • Achieve", "xp", 10);
+            addToast("LEVEL UP: Grow • Progress • Achieve", "info");
           }}
           title="LEVEL UP RPG Engine"
           className="absolute rounded-xl hover:bg-cyan-500/10 cursor-pointer transition-colors"
@@ -181,7 +176,7 @@ export const SanctuaryWorld = () => {
                 >
                   <span className="flex items-center gap-2">
                     <span>🔥</span>
-                    <span>High Sprint (+25% XP)</span>
+                    <span>High Sprint</span>
                   </span>
                   {energyLevel === 'high' && <Check className="w-3.5 h-3.5 text-amber-400" />}
                 </button>
@@ -202,7 +197,7 @@ export const SanctuaryWorld = () => {
         <div
           onClick={() => {
             soundFX.playClick();
-            addToast("Active Quest: Complete 2 Python problems (+100 XP)", "info");
+            addToast("Active Quest: Complete 2 Python problems (+1 XP)", "info");
           }}
           title="Notifications & Quest Dispatch"
           className="absolute rounded-full hover:bg-purple-400/20 cursor-pointer transition-colors"
@@ -291,12 +286,12 @@ export const SanctuaryWorld = () => {
           onClick={() => {
             soundFX.playClick();
             if (quests[2]) {
-              setProofModalQuest(quests[2]);
+              setFrictionModalQuest(quests[2]);
             } else {
               setStationModal(studyStation);
             }
           }}
-          title="Study Archives: Knowledge & Reading Verification"
+          title="Study Archives: Knowledge & Reading Starter"
           className="absolute rounded-2xl hover:scale-105 hover:bg-amber-500/15 border border-transparent hover:border-amber-400/60 cursor-pointer transition-all group"
           style={{ left: '22%', top: '33%', width: '12%', height: '39%' }}
         >
@@ -310,12 +305,12 @@ export const SanctuaryWorld = () => {
           onClick={() => {
             soundFX.playClick();
             if (quests[0]) {
-              setProofModalQuest(quests[0]);
+              setFrictionModalQuest(quests[0]);
             } else {
               setStationModal(devStation);
             }
           }}
-          title="Cyber Dev Station: Python Code Verification"
+          title="Cyber Dev Station: Coding Mission Starter"
           className="absolute rounded-2xl hover:scale-105 hover:bg-cyan-500/20 border border-transparent hover:border-cyan-400/60 cursor-pointer transition-all group"
           style={{ left: '36%', top: '38%', width: '12.5%', height: '36%' }}
         >

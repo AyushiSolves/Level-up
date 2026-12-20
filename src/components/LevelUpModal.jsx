@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Zap, Shield, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export const LevelUpModal = () => {
-  const { levelUpModalOpen, setLevelUpModalOpen, levelUpData, equipItem } = useGameState();
+  const { levelUpModalOpen, setLevelUpModalOpen, levelUpData, equipItem, spendableXP } = useGameState();
 
   if (!levelUpModalOpen || !levelUpData) return null;
 
@@ -57,45 +57,58 @@ export const LevelUpModal = () => {
             </span>
           </div>
 
-          {/* Unlocked Reward Box */}
-          <div className="cyber-card-glow rounded-2xl p-5 mb-6 text-left relative overflow-hidden border border-cyan-400/40">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-cyber font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-500/40">
-                UNLOCKED REWARD
-              </span>
-              <span className="text-[10px] font-cyber text-cyan-300 font-bold uppercase">
-                {levelUpData.unlockedReward.type}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-500/30 to-blue-600/40 border border-cyan-400/60 flex items-center justify-center text-cyan-300 shrink-0 shadow-lg">
-                <Sparkles className="w-8 h-8 text-cyan-400 animate-pulse" />
+          {/* Unlocked Reward Box (only shown if a reward is attached) */}
+          {levelUpData.unlockedReward ? (
+            <div className="cyber-card-glow rounded-2xl p-5 mb-6 text-left relative overflow-hidden border border-cyan-400/40">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-cyber font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-500/40">
+                  UNLOCKED REWARD
+                </span>
+                <span className="text-[10px] font-cyber text-cyan-300 font-bold uppercase">
+                  {levelUpData.unlockedReward.type}
+                </span>
               </div>
 
-              <div>
-                <h3 className="font-heading font-bold text-lg text-slate-100">
-                  {levelUpData.unlockedReward.name}
-                </h3>
-                <p className="text-xs text-slate-300 font-sans mt-0.5">
-                  {levelUpData.unlockedReward.description}
-                </p>
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-500/30 to-blue-600/40 border border-cyan-400/60 flex items-center justify-center text-cyan-300 shrink-0 shadow-lg">
+                  <Sparkles className="w-8 h-8 text-cyan-400 animate-pulse" />
+                </div>
+
+                <div>
+                  <h3 className="font-heading font-bold text-lg text-slate-100">
+                    {levelUpData.unlockedReward.name}
+                  </h3>
+                  <p className="text-xs text-slate-300 font-sans mt-0.5">
+                    {levelUpData.unlockedReward.description}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="cyber-card-glow rounded-2xl p-5 mb-6 text-left relative overflow-hidden border border-cyan-400/40">
+              <span className="text-[10px] font-cyber font-extrabold uppercase tracking-widest text-cyan-300 bg-cyan-950/80 px-2.5 py-0.5 rounded border border-cyan-500/40 inline-block mb-2">
+                MILESTONE REACHED
+              </span>
+              <p className="text-xs text-slate-300 font-sans">
+                Earned through steady real-world progress (+25 Lifetime XP per level). Current Shop Wallet: <strong className="text-amber-300">{spendableXP} XP</strong>.
+              </p>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={handleEquipAndClose}
-              className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:from-cyan-300 hover:to-blue-400 text-black font-heading font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-cyan-500/40 flex items-center justify-center gap-2 cursor-pointer transition-all"
-            >
-              <span>EQUIP REWARD NOW</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            {levelUpData.unlockedReward && (
+              <button
+                onClick={handleEquipAndClose}
+                className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:from-cyan-300 hover:to-blue-400 text-black font-heading font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-cyan-500/40 flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                <span>EQUIP REWARD NOW</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
             <button
               onClick={() => setLevelUpModalOpen(false)}
-              className="py-3 px-5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 font-cyber font-semibold text-xs tracking-wider transition-colors"
+              className={`${levelUpData.unlockedReward ? 'py-3 px-5' : 'flex-1 py-3 px-6'} rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 font-cyber font-semibold text-xs tracking-wider transition-colors cursor-pointer`}
             >
               CONTINUE
             </button>
