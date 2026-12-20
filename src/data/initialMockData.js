@@ -1,100 +1,94 @@
 export const INITIAL_PLAYER = {
-  level: 24,
-  currentXP: 2450,
-  maxXP: 2600,
-  title: "Dreamer",
-  streak: 14,
-  weeklyXP: 1250,
-  totalQuestsCompleted: 68,
+  level: 1,
+  currentXP: 0,
+  maxXP: 25,
+  title: "Pioneer",
+  weeklyXP: 0,
+  totalQuestsCompleted: 0,
   // 5 Major Core RPG Character Attributes
   attributes: {
     intelligence: {
       name: "Intelligence",
-      level: 9,
-      current: 450,
-      max: 500,
+      level: 0,
+      current: 0,
+      max: 25,
       icon: "Brain",
       color: "cyan",
       description: "Improves from studying, coding, and continuous learning."
     },
     discipline: {
       name: "Discipline",
-      level: 8,
-      current: 410,
-      max: 500,
+      level: 0,
+      current: 0,
+      max: 25,
       icon: "ShieldCheck",
       color: "amber",
-      description: "Improves from consistency and completing difficult quests."
+      description: "Improves from consistency and completing daily tasks."
     },
     strength: {
       name: "Strength",
-      level: 6,
-      current: 290,
-      max: 500,
+      level: 0,
+      current: 0,
+      max: 25,
       icon: "Dumbbell",
       color: "emerald",
       description: "Improves from exercise, workouts, and physical activities."
     },
     creativity: {
       name: "Creativity",
-      level: 5,
-      current: 240,
-      max: 500,
+      level: 0,
+      current: 0,
+      max: 25,
       icon: "Palette",
       color: "purple",
       description: "Improves from designing, creating, and experimenting."
     },
     communication: {
       name: "Communication",
-      level: 5,
-      current: 220,
-      max: 500,
+      level: 0,
+      current: 0,
+      max: 25,
       icon: "MessageSquare",
       color: "rose",
       description: "Improves from presentations, networking, and articulation."
     }
   },
-  equipped: {
-    outfit: "outfit-casual",
-    accessory: "acc-backpack",
-    pet: "pet-cybercat",
-    background: "bg-loft",
-    title: "Focused Learner"
-  }
+  equipped: {}
 };
 
-// Energy-Adaptive Quests (dynamically modifies based on energy mode)
+// Clean starter tasks (1 XP each)
 export const INITIAL_QUESTS = [
   {
     id: "q-1",
     name: "Complete 2 Python problems",
     category: "Coding",
+    attribute: "intelligence",
     icon: "Code2",
-    progress: "0/2",
+    xp: 1,
     variants: {
       low: {
         title: "Complete 1 Python problem (Micro)",
         description: "Revise 1 core Python concept or solve 1 micro-problem (5m)",
-        xp: 40,
-        attributes: { intelligence: 6, discipline: 3 },
-        skillBonus: "Python Basics +3%",
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
         requiresProof: false
       },
       balanced: {
         title: "Complete 2 Python problems",
         description: "Practice Python syntax and solve 2 array/string problems",
-        xp: 100,
-        attributes: { intelligence: 15, discipline: 8 },
-        skillBonus: "Data Structures +5%",
-        requiresProof: true
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
+        requiresProof: false
       },
       high: {
         title: "Solve 4 Python Problems (Sprint)",
         description: "Solve 4 intermediate problems + write a modular utility script (45m)",
-        xp: 140,
-        attributes: { intelligence: 25, discipline: 14 },
-        skillBonus: "Algorithms +8%",
-        requiresProof: true
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
+        requiresProof: false
       }
     },
     completed: false
@@ -103,31 +97,32 @@ export const INITIAL_QUESTS = [
     id: "q-2",
     name: "Work out for 15 mins",
     category: "Fitness",
+    attribute: "strength",
     icon: "Dumbbell",
-    progress: "0/15",
+    xp: 1,
     variants: {
       low: {
         title: "Gentle Mobility & Stretching (5m)",
         description: "Perform 5 minutes of mindful posture alignment and joint mobility",
-        xp: 30,
-        attributes: { strength: 6, discipline: 4 },
-        skillBonus: "Flexibility +3%",
+        xp: 1,
+        attributes: { strength: 1 },
+        skillBonus: "Strength +1",
         requiresProof: false
       },
       balanced: {
         title: "Work out for 15 mins",
         description: "Execute a focused 15-minute bodyweight or weight training session",
-        xp: 80,
-        attributes: { strength: 16, discipline: 8 },
-        skillBonus: "Strength +5%",
+        xp: 1,
+        attributes: { strength: 1 },
+        skillBonus: "Strength +1",
         requiresProof: false
       },
       high: {
         title: "High-Intensity Power Circuit (30m)",
         description: "Complete a 30-minute intense strength circuit or 5km tempo run",
-        xp: 120,
-        attributes: { strength: 24, discipline: 15 },
-        skillBonus: "Endurance +8%",
+        xp: 1,
+        attributes: { strength: 1 },
+        skillBonus: "Strength +1",
         requiresProof: false
       }
     },
@@ -137,97 +132,32 @@ export const INITIAL_QUESTS = [
     id: "q-3",
     name: "Read 1 tech article",
     category: "Knowledge",
+    attribute: "intelligence",
     icon: "BookOpen",
-    progress: "0/1",
+    xp: 1,
     variants: {
       low: {
         title: "Read 1 tech snippet (5m)",
         description: "Read 1 short tech summary or documentation snippet",
-        xp: 25,
-        attributes: { intelligence: 6, discipline: 3 },
-        skillBonus: "Speed Reading +2%",
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
         requiresProof: false
       },
       balanced: {
         title: "Read 1 tech article",
         description: "Read 1 deep-dive technical article or architecture paper",
-        xp: 60,
-        attributes: { intelligence: 12, discipline: 6 },
-        skillBonus: "Critical Note-Taking +5%",
-        requiresProof: true
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
+        requiresProof: false
       },
       high: {
         title: "Syntopical Research Sprint (40m)",
         description: "Read 40 pages across 2 references and write a condensed summary memo",
-        xp: 95,
-        attributes: { intelligence: 20, discipline: 10 },
-        skillBonus: "Mental Models +8%",
-        requiresProof: true
-      }
-    },
-    completed: false
-  },
-  {
-    id: "q-4",
-    name: "Mindful Meditation",
-    category: "Discipline",
-    icon: "Sparkles",
-    variants: {
-      low: {
-        title: "3-Minute Resonant Breath",
-        description: "Practice box-breathing to reset autonomic nervous system (3m)",
-        xp: 15,
-        attributes: { discipline: 5, creativity: 3 },
-        skillBonus: "Mindfulness +2%",
-        requiresProof: false
-      },
-      balanced: {
-        title: "10-Minute Zen Meditation",
-        description: "Execute 10 minutes of stillness and focused awareness meditation",
-        xp: 25,
-        attributes: { discipline: 8, creativity: 5 },
-        skillBonus: "Momentum Spark +4%",
-        requiresProof: false
-      },
-      high: {
-        title: "20-Minute Deep Vipassana",
-        description: "Complete 20 minutes of silent sensory awareness & mental reset",
-        xp: 45,
-        attributes: { discipline: 15, creativity: 8 },
-        skillBonus: "Stoic Will +7%",
-        requiresProof: false
-      }
-    },
-    completed: false
-  },
-  {
-    id: "q-5",
-    name: "Deep Focus Mastery",
-    category: "Discipline",
-    icon: "Target",
-    variants: {
-      low: {
-        title: "15-Minute Micro-Focus",
-        description: "Clear all tabs and execute 15 minutes on a single priority task",
-        xp: 25,
-        attributes: { discipline: 7, intelligence: 3 },
-        skillBonus: "Flow States +3%",
-        requiresProof: false
-      },
-      balanced: {
-        title: "45-Minute Focus Block",
-        description: "Execute 45 minutes of uninterrupted, distraction-free deep work",
-        xp: 55,
-        attributes: { discipline: 14, intelligence: 6 },
-        skillBonus: "Flow States +6%",
-        requiresProof: false
-      },
-      high: {
-        title: "90-Minute Apex Flow Session",
-        description: "Execute a full ultradian 90-minute immersion on your highest-leverage goal",
-        xp: 85,
-        attributes: { discipline: 24, intelligence: 10 },
-        skillBonus: "Flow States +10%",
+        xp: 1,
+        attributes: { intelligence: 1 },
+        skillBonus: "Intelligence +1",
         requiresProof: false
       }
     },
@@ -513,29 +443,29 @@ export const WORLD_STATIONS = [
     id: "station-plant",
     name: "Bioluminescent Flora",
     category: "Discipline",
-    currentTier: 2,
+    currentTier: 1,
     tiers: [
       {
         tier: 1,
         title: "Green Seedling Sprout",
-        description: "A small potted sprout needing regular attention and daily streak care.",
-        unlockCriteria: "Streak < 7 Days",
+        description: "A small potted sprout needing regular attention and daily focus care.",
+        unlockCriteria: "Active Days < 7",
         unlocked: true,
         aesthetic: "Delicate green leaves emerging from dark soil."
       },
       {
         tier: 2,
         title: "Pulsing Cyan Bush",
-        description: "Thriving digital flora radiating soft bioluminescent cyan light tied to your 14-day streak.",
-        unlockCriteria: "Discipline Level 7 & 10+ Day Streak",
-        unlocked: true,
+        description: "Thriving digital flora radiating soft bioluminescent cyan light tied to your active days.",
+        unlockCriteria: "10+ Active Days",
+        unlocked: false,
         aesthetic: "Bioluminescent foliage with glowing breathing rhythm."
       },
       {
         tier: 3,
         title: "Ancient Astral Tree of Will",
         description: "A majestic crystalline tree shedding luminous spores into the room, reflecting unshakeable focus.",
-        unlockCriteria: "Discipline Level 9 & 30-Day Streak",
+        unlockCriteria: "30+ Active Days",
         unlocked: false,
         aesthetic: "Towering crystal branches emitting shimmering floating motes."
       }
@@ -592,8 +522,8 @@ export const INITIAL_INVENTORY = [
     name: "Student Futuristic Hoodie",
     category: "Outfits",
     levelRequired: 1,
-    unlocked: true,
-    equipped: true,
+    unlocked: false,
+    equipped: false,
     rarity: "Common",
     imageStyle: "from-slate-700/30 to-slate-800/40 border-slate-600/50",
     description: "Sleek dark hoodie with integrated glowing LED trim."
@@ -614,8 +544,8 @@ export const INITIAL_INVENTORY = [
     name: "Tactical Tech Backpack",
     category: "Accessories",
     levelRequired: 1,
-    unlocked: true,
-    equipped: true,
+    unlocked: false,
+    equipped: false,
     rarity: "Common",
     imageStyle: "from-blue-600/20 to-slate-800/40 border-blue-500/40",
     description: "Holds all essential portable dev equipment."
@@ -625,7 +555,7 @@ export const INITIAL_INVENTORY = [
     name: "AR HUD Visor",
     category: "Accessories",
     levelRequired: 20,
-    unlocked: true,
+    unlocked: false,
     equipped: false,
     rarity: "Rare",
     imageStyle: "from-cyan-400/20 to-cyan-600/30 border-cyan-400/50",
@@ -647,8 +577,8 @@ export const INITIAL_INVENTORY = [
     name: "Neon Companion Cat",
     category: "Pets",
     levelRequired: 1,
-    unlocked: true,
-    equipped: true,
+    unlocked: false,
+    equipped: false,
     rarity: "Rare",
     imageStyle: "from-violet-500/20 to-indigo-600/30 border-violet-400/50",
     description: "Loyal synthetic feline companion that purrs when quests finish."
@@ -669,8 +599,8 @@ export const INITIAL_INVENTORY = [
     name: "Cyber Study Loft",
     category: "Backgrounds",
     levelRequired: 1,
-    unlocked: true,
-    equipped: true,
+    unlocked: false,
+    equipped: false,
     rarity: "Common",
     imageStyle: "from-slate-900 to-slate-950 border-slate-700",
     description: "Cozy modern apartment overlooking a glowing futuristic city."

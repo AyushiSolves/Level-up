@@ -379,7 +379,7 @@ export const SanctuaryWorld = () => {
             soundFX.playClick();
             setStationModal(plantStation);
           }}
-          title="Astral Flora: 14-Day Consistency & Streak Lore"
+          title="Astral Flora: Daily Consistency & Focus Lore"
           className="absolute rounded-2xl hover:scale-105 hover:bg-emerald-500/20 border border-transparent hover:border-emerald-400/60 cursor-pointer transition-all group"
           style={{ left: '84%', top: '44%', width: '13%', height: '34%' }}
         >

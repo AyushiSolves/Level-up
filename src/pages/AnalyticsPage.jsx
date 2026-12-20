@@ -4,10 +4,10 @@ import { LineChart, Flame, Zap, Target, TrendingUp, Calendar } from 'lucide-reac
 import { motion } from 'framer-motion';
 
 export const AnalyticsPage = () => {
-  const { player, quests } = useGameState();
+  const { player, quests, activeDays } = useGameState();
 
   const completedCount = quests.filter(q => q.completed).length;
-  const completionRate = Math.round((completedCount / quests.length) * 100);
+  const completionRate = quests.length > 0 ? Math.round((completedCount / quests.length) * 100) : 0;
 
   const weeklyDays = [
     { day: 'MON', xp: 180, active: true },
@@ -46,11 +46,11 @@ export const AnalyticsPage = () => {
 
         <div className="cyber-card rounded-2xl p-5 border border-amber-500/30">
           <div className="flex items-center justify-between text-amber-400 mb-2">
-            <span className="text-xs font-cyber font-bold">CURRENT STREAK</span>
+            <span className="text-xs font-cyber font-bold">ACTIVE DAYS (2/2)</span>
             <Flame className="w-5 h-5 fill-amber-400" />
           </div>
-          <h3 className="font-heading font-black text-3xl text-slate-100">{player.streak} DAYS</h3>
-          <p className="text-[10px] text-amber-300 font-cyber mt-1">Uninterrupted real action</p>
+          <h3 className="font-heading font-black text-3xl text-slate-100">{activeDays} DAYS</h3>
+          <p className="text-[10px] text-amber-300 font-cyber mt-1">Days reaching 2/2 daily goal</p>
         </div>
 
         <div className="cyber-card rounded-2xl p-5 border border-emerald-500/30">

@@ -9,6 +9,7 @@ export const AICoachModal = () => {
     aiModalOpen,
     setAiModalOpen,
     player,
+    activeDays,
     energyLevel,
     skillTrees,
     quests,
@@ -19,7 +20,7 @@ export const AICoachModal = () => {
   const [messages, setMessages] = useState([
     {
       sender: 'nova',
-      text: `Greetings, Pioneer! I am Nova, your Context-Aware AI Growth Guide. You are Level ${player.level} with a 14-day streak in ${energyLevel.toUpperCase()} Energy Mode. How can I guide your personal growth today?`
+      text: `Greetings, Pioneer! I am Nova, your Context-Aware AI Growth Guide. You are Level ${player.level} (${activeDays} active days) in ${energyLevel.toUpperCase()} Energy Mode. How can I guide your personal growth today?`
     }
   ]);
 
@@ -43,7 +44,7 @@ export const AICoachModal = () => {
     if (promptId === 'prompt-focus') {
       userText = "What should I focus on today?";
       if (energyLevel === 'low') {
-        novaResponse = `Under LOW ENERGY MODE: Your objective is restorative consistency without cognitive burnout. Focus on completing the "Python Syntax Review" (5-min micro-step) and "Gentle Mobility" to keep your 14-day streak intact (+45 XP total).`;
+        novaResponse = `Under LOW ENERGY MODE: Your objective is restorative consistency without cognitive burnout. Focus on completing the "Python Syntax Review" (5-min micro-step) and "Gentle Mobility" to build your daily focus habit.`;
       } else if (energyLevel === 'high') {
         novaResponse = `Under HIGH SPRINT MODE: Your energy reserves are primed! Immense leverage awaits in "Python Deep Sprint" (+75 XP, +18 INT) and "45-min High-Intensity Circuit". These deal maximum critical damage (+150 DMG) to the Procrastination Behemoth!`;
       } else {

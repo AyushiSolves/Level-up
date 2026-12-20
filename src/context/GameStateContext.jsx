@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   INITIAL_PLAYER,
   INITIAL_QUESTS,
@@ -12,16 +12,153 @@ import { soundFX } from '../utils/audioFX';
 
 const GameStateContext = createContext();
 
+export const STORAGE_KEY = 'levelup_v2_data';
+
+const ATTRIBUTE_KEYS = ['intelligence', 'discipline', 'strength', 'creativity', 'communication'];
+
+const getLocalDateKey = (date = new Date()) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const createDefaultPersistedState = () => ({
+  version: 1,
+  spendableXP: 0,
+  lifetimeXP: 0,
+  today: { date: getLocalDateKey(), xp: 0 },
+  activeDays: 0,
+  skills: [],
+  attributes: {
+    intelligence: 0,
+    discipline: 0,
+    strength: 0,
+    creativity: 0,
+    communication: 0
+  },
+  tasks: INITIAL_QUESTS.map(q => ({ ...q })),
+  inventory: {
+    owned: [],
+    equipped: {}
+  },
+  history: []
+});
+
+const loadPersistedState = () => {
+  const defaults = createDefaultPersistedState();
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return defaults;
+    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaults;
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) {
+      return defaults;
+    }
+
+    const cleanAttributes = { ...defaults.attributes };
+    if (parsed.attributes && typeof parsed.attributes === 'object') {
+      ATTRIBUTE_KEYS.forEach(key => {
+        const val = Number(parsed.attributes[key]);
+        cleanAttributes[key] = Number.isFinite(val) && val >= 0 ? val : 0;
+      });
+    }
+
+    const todayObj =
+      parsed.today && typeof parsed.today === 'object'
+        ? {
+            date: typeof parsed.today.date === 'string' ? parsed.today.date : defaults.today.date,
+            xp: Number.isFinite(Number(parsed.today.xp)) && Number(parsed.today.xp) >= 0 ? Number(parsed.today.xp) : 0
+          }
+        : defaults.today;
+
+    return {
+      version: 1,
+      spendableXP:
+        Number.isFinite(Number(parsed.spendableXP)) && Number(parsed.spendableXP) >= 0
+          ? Number(parsed.spendableXP)
+          : 0,
+      lifetimeXP:
+        Number.isFinite(Number(parsed.lifetimeXP)) && Number(parsed.lifetimeXP) >= 0
+          ? Number(parsed.lifetimeXP)
+          : 0,
+      today: todayObj,
+      activeDays:
+        Number.isFinite(Number(parsed.activeDays)) && Number(parsed.activeDays) >= 0
+          ? Number(parsed.activeDays)
+          : 0,
+      skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+      attributes: cleanAttributes,
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks,
+      inventory: {
+        owned: Array.isArray(parsed.inventory?.owned) ? parsed.inventory.owned : [],
+        equipped:
+          parsed.inventory?.equipped && typeof parsed.inventory.equipped === 'object'
+            ? parsed.inventory.equipped
+            : {}
+      },
+      history: Array.isArray(parsed.history) ? parsed.history : []
+    };
+  } catch {
+    return defaults;
+  }
+};
+
+const buildPlayerFromState = (persisted) => {
+  const hydratedAttributes = {};
+  ATTRIBUTE_KEYS.forEach(key => {
+    const baseAttr = INITIAL_PLAYER.attributes[key];
+    const totalPoints = persisted.attributes[key] || 0;
+    hydratedAttributes[key] = {
+      ...baseAttr,
+      level: Math.floor(totalPoints / baseAttr.max),
+      current: totalPoints % baseAttr.max
+    };
+  });
+
+  return {
+    ...INITIAL_PLAYER,
+    level: Math.floor(persisted.lifetimeXP / 25) + 1,
+    currentXP: persisted.spendableXP,
+    maxXP: 25,
+    weeklyXP: persisted.history.reduce((sum, entry) => sum + (Number(entry.xp) || 0), 0),
+    totalQuestsCompleted: persisted.lifetimeXP,
+    attributes: hydratedAttributes,
+    equipped: persisted.inventory.equipped || {}
+  };
+};
+
+const buildInventoryFromState = (persisted) => {
+  const ownedSet = new Set(persisted.inventory.owned || []);
+  const equippedIds = new Set(Object.values(persisted.inventory.equipped || {}));
+  return INITIAL_INVENTORY.map(item => ({
+    ...item,
+    unlocked: ownedSet.has(item.id),
+    equipped: equippedIds.has(item.id)
+  }));
+};
+
 export const GameStateProvider = ({ children }) => {
-  const [player, setPlayer] = useState(INITIAL_PLAYER);
-  const [quests, setQuests] = useState(INITIAL_QUESTS);
+  const [initialSaved] = useState(() => loadPersistedState());
+  const [spendableXP, setSpendableXP] = useState(initialSaved.spendableXP);
+  const [lifetimeXP, setLifetimeXP] = useState(initialSaved.lifetimeXP);
+  const [today, setToday] = useState(initialSaved.today);
+  const [activeDays, setActiveDays] = useState(initialSaved.activeDays);
+  const [skills, setSkills] = useState(initialSaved.skills);
+  const [history, setHistory] = useState(initialSaved.history);
+  const [attributeTotals, setAttributeTotals] = useState(initialSaved.attributes);
+  const [player, setPlayer] = useState(() => buildPlayerFromState(initialSaved));
+  const [quests, setQuests] = useState(initialSaved.tasks);
   const [skillTrees, setSkillTrees] = useState(HIERARCHICAL_SKILL_TREES);
   const [worldStations, setWorldStations] = useState(WORLD_STATIONS);
-  const [inventory, setInventory] = useState(INITIAL_INVENTORY);
+  const [inventory, setInventory] = useState(() => buildInventoryFromState(initialSaved));
   const [activeTab, setActiveTab] = useState('home');
   const [toasts, setToasts] = useState([]);
   const [flyingParticles, setFlyingParticles] = useState([]);
-  const [novaSpeech, setNovaSpeech] = useState("You're doing great, Resso! Ready for your next quest? ✨");
+  const [novaSpeech, setNovaSpeech] = useState("Ready to build momentum! Complete your next task for +1 XP.");
   const [novaReacting, setNovaReacting] = useState(false);
   const [characterReacting, setCharacterReacting] = useState(false);
   const [levelUpModalOpen, setLevelUpModalOpen] = useState(false);
@@ -32,6 +169,32 @@ export const GameStateProvider = ({ children }) => {
   const [energyLevel, setEnergyLevel] = useState('balanced'); // 'low' | 'balanced' | 'high'
   const [frictionModalQuest, setFrictionModalQuest] = useState(null);
   const [proofModalQuest, setProofModalQuest] = useState(null);
+
+  // Persist version 1 state to localStorage under levelup_v2_data
+  useEffect(() => {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      const owned = inventory.filter(item => item.unlocked).map(item => item.id);
+      const payload = {
+        version: 1,
+        spendableXP,
+        lifetimeXP,
+        today,
+        activeDays,
+        skills,
+        attributes: attributeTotals,
+        tasks: quests,
+        inventory: {
+          owned,
+          equipped: player.equipped || {}
+        },
+        history
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota / private-browsing errors safely
+    }
+  }, [spendableXP, lifetimeXP, today, activeDays, skills, attributeTotals, quests, inventory, player.equipped, history]);
 
   // Helper to add toast
   const addToast = (message, type = 'xp', xpAmount = 0) => {
@@ -63,11 +226,10 @@ export const GameStateProvider = ({ children }) => {
     const targetQuest = quests.find(q => q.id === questId);
     if (!targetQuest || targetQuest.completed) return;
 
-    // Get active variant according to energy level
     const variant = targetQuest.variants ? (targetQuest.variants[energyLevel] || targetQuest.variants.balanced) : null;
     const questTitle = variant ? variant.title : targetQuest.name;
-    const baseXP = variant ? variant.xp : (targetQuest.xp || 40);
-    const attrGains = variant ? variant.attributes : { intelligence: 5, discipline: 5 };
+    const baseXP = variant ? variant.xp : (targetQuest.xp || 1);
+    const attrGains = variant ? variant.attributes : { [targetQuest.attribute || 'discipline']: 1 };
 
     soundFX.playQuestComplete();
 
@@ -102,14 +264,40 @@ export const GameStateProvider = ({ children }) => {
     // 5. Toast notification
     addToast(`+${baseXP} XP & +${mainAttrGain} ${mainAttrKey.toUpperCase()} — ${questTitle} completed!`, 'xp', baseXP);
 
-    // 6. Update Character Attributes & XP / Level Up
-    setPlayer(prevPlayer => {
-      const newXP = prevPlayer.currentXP + baseXP;
-      const newWeeklyXP = prevPlayer.weeklyXP + baseXP;
-      const newTotalQuests = prevPlayer.totalQuestsCompleted + 1;
+    // 6. Update Spendable, Lifetime, Today & History counters
+    const dateKey = getLocalDateKey();
+    const nextSpendable = spendableXP + baseXP;
+    const nextLifetime = lifetimeXP + baseXP;
+    setSpendableXP(nextSpendable);
+    setLifetimeXP(nextLifetime);
+    setToday(prevToday => {
+      const currentDayXP = prevToday.date === dateKey ? prevToday.xp : 0;
+      return { date: dateKey, xp: currentDayXP + baseXP };
+    });
+    setHistory(prevHistory => {
+      const existing = prevHistory.find(entry => entry.date === dateKey);
+      if (existing) {
+        return prevHistory.map(entry =>
+          entry.date === dateKey ? { ...entry, xp: entry.xp + baseXP } : entry
+        );
+      }
+      return [...prevHistory, { date: dateKey, xp: baseXP }];
+    });
 
-      // Update Attributes
+    // 7. Update numeric Attribute totals & Player summary
+    const nextTotals = { ...attributeTotals };
+    Object.entries(attrGains).forEach(([attrKey, gainVal]) => {
+      if (ATTRIBUTE_KEYS.includes(attrKey)) {
+        nextTotals[attrKey] = (nextTotals[attrKey] || 0) + gainVal;
+      }
+    });
+    setAttributeTotals(nextTotals);
+
+    setPlayer(prevPlayer => {
+      const prevLevel = prevPlayer.level;
+      const nextLevel = Math.floor(nextLifetime / 25) + 1;
       const updatedAttributes = { ...prevPlayer.attributes };
+
       Object.entries(attrGains).forEach(([attrKey, gainVal]) => {
         if (updatedAttributes[attrKey]) {
           const currentAttr = updatedAttributes[attrKey];
@@ -128,73 +316,39 @@ export const GameStateProvider = ({ children }) => {
         }
       });
 
-      // Check if player leveled up
-      if (newXP >= prevPlayer.maxXP) {
-        const nextLevel = prevPlayer.level + 1;
-        const newTitle = "Focused Builder";
-
+      if (nextLevel > prevLevel) {
         soundFX.playLevelUp();
-
         confetti({
           particleCount: 120,
           spread: 90,
           origin: { y: 0.6 }
         });
-
-        // Unlock Level 25 item (Explorer Jacket)
-        setInventory(prevInv =>
-          prevInv.map(item =>
-            item.id === 'outfit-explorer'
-              ? { ...item, unlocked: true }
-              : item
-          )
-        );
-
-        // Unlock World Station Tier 3 if level 25 reached
-        setWorldStations(prevStations =>
-          prevStations.map(station => ({
-            ...station,
-            currentTier: 3,
-            tiers: station.tiers.map(t => (t.tier === 3 ? { ...t, unlocked: true } : t))
-          }))
-        );
-
         setTimeout(() => {
           setLevelUpData({
             newLevel: nextLevel,
-            newTitle: newTitle,
+            newTitle: prevPlayer.title,
             unlockedReward: {
-              id: 'outfit-explorer',
-              name: 'Explorer Jacket',
-              type: 'Outfit',
-              description: 'Futuristic weather-proof jacket designed for digital pioneers. World Stations upgraded to Tier 3!'
+              name: `Level ${nextLevel} Milestone`,
+              type: 'Rank',
+              description: 'Earned through steady 1 XP real-world progress!'
             }
           });
           setLevelUpModalOpen(true);
         }, 800);
-
-        return {
-          ...prevPlayer,
-          level: nextLevel,
-          currentXP: newXP - prevPlayer.maxXP + 100,
-          maxXP: 3200,
-          title: newTitle,
-          weeklyXP: newWeeklyXP,
-          totalQuestsCompleted: newTotalQuests,
-          attributes: updatedAttributes
-        };
       }
 
       return {
         ...prevPlayer,
-        currentXP: newXP,
-        weeklyXP: newWeeklyXP,
-        totalQuestsCompleted: newTotalQuests,
+        level: nextLevel,
+        currentXP: nextSpendable,
+        maxXP: 25,
+        weeklyXP: prevPlayer.weeklyXP + baseXP,
+        totalQuestsCompleted: prevPlayer.totalQuestsCompleted + 1,
         attributes: updatedAttributes
       };
     });
 
-    // 7. Progress Related Hierarchical Skill Tree Nodes
+    // 8. Progress Related Hierarchical Skill Tree Nodes
     setSkillTrees(prevTrees => {
       let targetTreeId = 'tree-discipline';
       if (targetQuest.category === 'Coding') targetTreeId = 'tree-programming';
@@ -230,12 +384,10 @@ export const GameStateProvider = ({ children }) => {
 
     soundFX.playPowerUp();
 
-    // Mark quest with momentum
     setQuests(prev =>
       prev.map(q => (q.id === questId ? { ...q, hasMomentum: true } : q))
     );
 
-    // Particle
     if (event && event.clientX && event.clientY) {
       const particleId = Date.now();
       setFlyingParticles(prev => [
@@ -247,7 +399,13 @@ export const GameStateProvider = ({ children }) => {
       }, 1000);
     }
 
-    // Update Player XP and Discipline
+    setSpendableXP(prev => prev + sparkXP);
+    setLifetimeXP(prev => prev + sparkXP);
+    setAttributeTotals(prev => ({
+      ...prev,
+      discipline: (prev.discipline || 0) + sparkDiscipline
+    }));
+
     setPlayer(prevPlayer => {
       const newXP = prevPlayer.currentXP + sparkXP;
       const updatedAttributes = { ...prevPlayer.attributes };
@@ -280,37 +438,38 @@ export const GameStateProvider = ({ children }) => {
       name: newQuest.name,
       category: newQuest.category || "Discipline",
       icon: newQuest.category === 'Coding' ? 'Code2' : newQuest.category === 'Fitness' ? 'Dumbbell' : newQuest.category === 'Knowledge' ? 'BookOpen' : 'Target',
+      xp: newQuest.xp || 1,
       variants: {
         low: {
           title: `${newQuest.name} (Micro)`,
           description: `5-minute starter for: ${newQuest.description || "Custom goal"}`,
-          xp: Math.round(newQuest.xp * 0.6),
-          attributes: { discipline: 4 },
-          skillBonus: `${newQuest.category} +2%`,
+          xp: Math.round((newQuest.xp || 1) * 0.6),
+          attributes: { discipline: 1 },
+          skillBonus: `${newQuest.category} +1`,
           requiresProof: false
         },
         balanced: {
           title: newQuest.name,
           description: newQuest.description || "Custom real-world goal quest",
-          xp: newQuest.xp,
-          attributes: { discipline: 8, intelligence: 4 },
-          skillBonus: `${newQuest.category} +4%`,
-          requiresProof: newQuest.category === 'Coding' || newQuest.category === 'Knowledge'
+          xp: newQuest.xp || 1,
+          attributes: { discipline: 1 },
+          skillBonus: `${newQuest.category} +1`,
+          requiresProof: false
         },
         high: {
           title: `${newQuest.name} (Sprint)`,
           description: `Deep focus sprint on: ${newQuest.description || "Custom goal"}`,
-          xp: Math.round(newQuest.xp * 1.3),
-          attributes: { discipline: 14, intelligence: 8 },
-          skillBonus: `${newQuest.category} +7%`,
-          requiresProof: newQuest.category === 'Coding' || newQuest.category === 'Knowledge'
+          xp: Math.round((newQuest.xp || 1) * 1.3),
+          attributes: { discipline: 1 },
+          skillBonus: `${newQuest.category} +1`,
+          requiresProof: false
         }
       },
       completed: false
     };
 
     setQuests(prev => [created, ...prev]);
-    addToast(`New Quest Added: "${newQuest.name}" (+${newQuest.xp} XP)`, 'info');
+    addToast(`New Quest Added: "${newQuest.name}"`, 'info');
     setAddQuestModalOpen(false);
   };
 
@@ -353,6 +512,12 @@ export const GameStateProvider = ({ children }) => {
     <GameStateContext.Provider
       value={{
         player,
+        spendableXP,
+        lifetimeXP,
+        today,
+        activeDays,
+        skills,
+        history,
         quests,
         skillTrees,
         worldStations,
