@@ -22,7 +22,7 @@ const ICON_MAP = {
 };
 
 export const QuestCard = ({ quest }) => {
-  const { energyLevel, completeQuest, setFrictionModalQuest } = useGameState();
+  const { energyLevel, completeQuest, setFrictionModalQuest, skills } = useGameState();
   const Icon = ICON_MAP[quest.icon] || Target;
 
   // Resolve current active variant according to energyLevel
@@ -30,6 +30,7 @@ export const QuestCard = ({ quest }) => {
   const title = variant ? variant.title : quest.name;
   const description = variant ? variant.description : quest.description;
   const skillBonus = variant ? variant.skillBonus : quest.skillBonus;
+  const linkedSkill = quest.skillId ? skills.find(s => s.id === quest.skillId) || null : null;
   const fallbackAttr =
     quest.category === 'Coding' || quest.category === 'Knowledge'
       ? 'intelligence'
@@ -41,6 +42,7 @@ export const QuestCard = ({ quest }) => {
       ? 'communication'
       : 'discipline';
   const primaryAttr =
+    linkedSkill?.attribute ||
     quest.attribute ||
     (variant?.attributes ? Object.keys(variant.attributes)[0] : null) ||
     fallbackAttr;
@@ -111,9 +113,17 @@ export const QuestCard = ({ quest }) => {
                 +1 {primaryAttr.toUpperCase().slice(0, 3)}
               </span>
 
-              <span className="text-[10px] text-purple-300 font-cyber font-semibold">
-                {skillBonus}
-              </span>
+              {linkedSkill ? (
+                <span className="text-[10px] text-purple-200 font-cyber font-bold bg-purple-950/60 px-2 py-0.5 rounded border border-purple-500/40">
+                  Skill: {linkedSkill.name}
+                </span>
+              ) : (
+                skillBonus && (
+                  <span className="text-[10px] text-purple-300 font-cyber font-semibold">
+                    {skillBonus}
+                  </span>
+                )
+              )}
             </div>
 
             <h3

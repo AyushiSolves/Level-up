@@ -575,8 +575,20 @@ export const GameStateProvider = ({ children }) => {
 
   const createCustomQuest = (newQuest) => {
     soundFX.playClick();
-    const category = newQuest.category || 'Discipline';
-    const attrKey = newQuest.attribute || getAttributeForCategory(category);
+    const linkedSkill = newQuest.skillId ? skills.find(s => s.id === newQuest.skillId) : null;
+    const rawAttr =
+      linkedSkill?.attribute ||
+      newQuest.attribute ||
+      getAttributeForCategory(newQuest.category);
+    const attrKey = ATTRIBUTE_KEYS.includes(rawAttr) ? rawAttr : 'discipline';
+    const defaultCatByAttr = {
+      intelligence: 'Coding',
+      strength: 'Fitness',
+      creativity: 'Creativity',
+      communication: 'Communication',
+      discipline: 'Discipline'
+    };
+    const category = newQuest.category || defaultCatByAttr[attrKey] || 'Discipline';
     const attrLabel = INITIAL_PLAYER.attributes[attrKey]?.name || 'Discipline';
 
     const created = {
@@ -584,8 +596,17 @@ export const GameStateProvider = ({ children }) => {
       name: newQuest.name,
       category,
       attribute: attrKey,
-      skillId: newQuest.skillId || null,
-      icon: category === 'Coding' ? 'Code2' : category === 'Fitness' ? 'Dumbbell' : category === 'Knowledge' ? 'BookOpen' : 'Target',
+      skillId: linkedSkill ? linkedSkill.id : null,
+      icon:
+        category === 'Coding'
+          ? 'Code2'
+          : category === 'Fitness'
+          ? 'Dumbbell'
+          : category === 'Knowledge'
+          ? 'BookOpen'
+          : category === 'Creativity'
+          ? 'Sparkles'
+          : 'Target',
       xp: 1,
       variants: {
         low: {
@@ -614,6 +635,7 @@ export const GameStateProvider = ({ children }) => {
     };
 
     setQuests(prev => [created, ...prev]);
+    setPreselectedSkillId(null);
     addToast(`New Quest Added: "${newQuest.name}" (+1 XP)`, 'info');
     setAddQuestModalOpen(false);
   };
