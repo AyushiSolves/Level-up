@@ -15,6 +15,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { BackupRestoreCard } from '../components/BackupRestoreCard';
 
 const ATTRIBUTE_ORDER = ['intelligence', 'discipline', 'strength', 'creativity', 'communication'];
 
@@ -398,6 +399,9 @@ export const AnalyticsPage = () => {
           )}
         </div>
       </div>
+
+      {/* Data Backup & Restore (JSON) */}
+      <BackupRestoreCard />
     </div>
   );
 };

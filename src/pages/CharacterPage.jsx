@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { soundFX } from '../utils/audioFX';
+import { BackupRestoreCard } from '../components/BackupRestoreCard';
 
 const ATTR_ICONS = {
   Brain: Brain,
@@ -265,6 +266,9 @@ export const CharacterPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Data Backup & Restore (JSON) */}
+      <BackupRestoreCard />
     </div>
   );
 };

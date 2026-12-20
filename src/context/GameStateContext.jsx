@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   INITIAL_PLAYER,
-  INITIAL_QUESTS,
-  INITIAL_SKILLS,
   WORLD_STATIONS,
   GEAR_SLOTS,
   INITIAL_INVENTORY,
@@ -10,44 +8,21 @@ import {
 } from '../data/initialMockData';
 import confetti from 'canvas-confetti';
 import { soundFX } from '../utils/audioFX';
+import {
+  STORAGE_KEY,
+  ATTRIBUTE_KEYS,
+  getLocalDateKey,
+  createDefaultPersistedState,
+  normalizePersistedState,
+  parseAndValidateBackup,
+  buildBackupPayload
+} from '../utils/backupStorage';
+
+export { STORAGE_KEY };
 
 const GameStateContext = createContext();
 
-export const STORAGE_KEY = 'levelup_v2_data';
-
-const ATTRIBUTE_KEYS = ['intelligence', 'discipline', 'strength', 'creativity', 'communication'];
-const VALID_INVENTORY_IDS = new Set(INITIAL_INVENTORY.map(item => item.id));
 const VALID_SLOT_KEYS = new Set(GEAR_SLOTS.map(slot => slot.key));
-const ITEM_SLOT_MAP = Object.fromEntries(INITIAL_INVENTORY.map(item => [item.id, item.slot]));
-
-const getLocalDateKey = (date = new Date()) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const createDefaultPersistedState = () => ({
-  version: 1,
-  spendableXP: 0,
-  lifetimeXP: 0,
-  today: { date: getLocalDateKey(), xp: 0 },
-  activeDays: 0,
-  skills: INITIAL_SKILLS.map(s => ({ ...s })),
-  attributes: {
-    intelligence: 0,
-    discipline: 0,
-    strength: 0,
-    creativity: 0,
-    communication: 0
-  },
-  tasks: INITIAL_QUESTS.map(q => ({ ...q })),
-  inventory: {
-    owned: [],
-    equipped: {}
-  },
-  history: []
-});
 
 const loadPersistedState = () => {
   const defaults = createDefaultPersistedState();
@@ -59,69 +34,7 @@ const loadPersistedState = () => {
     if (!raw) return defaults;
 
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) {
-      return defaults;
-    }
-
-    const cleanAttributes = { ...defaults.attributes };
-    if (parsed.attributes && typeof parsed.attributes === 'object') {
-      ATTRIBUTE_KEYS.forEach(key => {
-        const val = Number(parsed.attributes[key]);
-        cleanAttributes[key] = Number.isFinite(val) && val >= 0 ? val : 0;
-      });
-    }
-
-    const isSameLocalDay =
-      parsed.today &&
-      typeof parsed.today === 'object' &&
-      parsed.today.date === defaults.today.date;
-
-    const todayObj = isSameLocalDay
-      ? {
-          date: defaults.today.date,
-          xp: Number.isFinite(Number(parsed.today.xp)) && Number(parsed.today.xp) >= 0 ? Number(parsed.today.xp) : 0
-        }
-      : defaults.today;
-
-    return {
-      version: 1,
-      spendableXP:
-        Number.isFinite(Number(parsed.spendableXP)) && Number(parsed.spendableXP) >= 0
-          ? Number(parsed.spendableXP)
-          : 0,
-      lifetimeXP:
-        Number.isFinite(Number(parsed.lifetimeXP)) && Number(parsed.lifetimeXP) >= 0
-          ? Number(parsed.lifetimeXP)
-          : 0,
-      today: todayObj,
-      activeDays:
-        Number.isFinite(Number(parsed.activeDays)) && Number(parsed.activeDays) >= 0
-          ? Number(parsed.activeDays)
-          : 0,
-      skills: Array.isArray(parsed.skills) ? parsed.skills : [],
-      attributes: cleanAttributes,
-      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks,
-      inventory: (() => {
-        const rawOwned = Array.isArray(parsed.inventory?.owned) ? parsed.inventory.owned : [];
-        const owned = rawOwned.filter(id => VALID_INVENTORY_IDS.has(id));
-        const ownedSet = new Set(owned);
-        const equipped = {};
-        if (parsed.inventory?.equipped && typeof parsed.inventory.equipped === 'object') {
-          Object.entries(parsed.inventory.equipped).forEach(([slotKey, itemId]) => {
-            if (
-              VALID_SLOT_KEYS.has(slotKey) &&
-              VALID_INVENTORY_IDS.has(itemId) &&
-              ITEM_SLOT_MAP[itemId] === slotKey &&
-              ownedSet.has(itemId)
-            ) {
-              equipped[slotKey] = itemId;
-            }
-          });
-        }
-        return { owned, equipped };
-      })(),
-      history: Array.isArray(parsed.history) ? parsed.history : []
-    };
+    return normalizePersistedState(parsed, { strict: false }).data;
   } catch {
     return defaults;
   }
@@ -228,9 +141,7 @@ export const GameStateProvider = ({ children }) => {
   useEffect(() => {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return;
-      const owned = inventory.filter(item => item.unlocked).map(item => item.id);
-      const payload = {
-        version: 1,
+      const payload = buildBackupPayload({
         spendableXP,
         lifetimeXP,
         today,
@@ -238,12 +149,10 @@ export const GameStateProvider = ({ children }) => {
         skills,
         attributes: attributeTotals,
         tasks: quests,
-        inventory: {
-          owned,
-          equipped: player.equipped || {}
-        },
+        inventory,
+        equipped: player.equipped || {},
         history
-      };
+      });
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota / private-browsing errors safely
@@ -745,6 +654,73 @@ export const GameStateProvider = ({ children }) => {
     });
   };
 
+  const exportProgress = () => {
+    soundFX.playClick();
+    const payload = buildBackupPayload({
+      spendableXP,
+      lifetimeXP,
+      today,
+      activeDays,
+      skills,
+      attributes: attributeTotals,
+      tasks: quests,
+      inventory,
+      equipped: player.equipped || {},
+      history
+    });
+    const filename = `levelup-backup-${getLocalDateKey()}.json`;
+
+    if (typeof document !== 'undefined' && typeof URL !== 'undefined') {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    addToast(`Exported backup (${filename})`, 'info');
+    return { ok: true, filename, payload };
+  };
+
+  const importProgress = (rawJsonText) => {
+    const result = parseAndValidateBackup(rawJsonText);
+    if (!result.ok) {
+      addToast(result.error, 'info');
+      return { ok: false, error: result.error };
+    }
+
+    const next = result.data;
+    soundFX.playPowerUp();
+    setSpendableXP(next.spendableXP);
+    setLifetimeXP(next.lifetimeXP);
+    setToday(next.today);
+    setActiveDays(next.activeDays);
+    setSkills(next.skills);
+    setHistory(next.history);
+    setAttributeTotals(next.attributes);
+    setQuests(next.tasks);
+    setPlayer(buildPlayerFromState(next));
+    setInventory(buildInventoryFromState(next));
+    setLastCompletionUndo(null);
+    setPreselectedSkillId(null);
+
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      }
+    } catch {
+      // Ignore storage quota / private-browsing errors safely
+    }
+
+    setNovaSpeech('Progress backup restored! All XP, skills, tasks, and gear synced.');
+    addToast('Backup imported successfully!', 'xp');
+    return { ok: true, data: next };
+  };
+
   return (
     <GameStateContext.Provider
       value={{
@@ -798,6 +774,8 @@ export const GameStateProvider = ({ children }) => {
         buyItem,
         equipItem,
         unequipItem,
+        exportProgress,
+        importProgress,
         addToast,
         aiCoachPrompts: AI_COACH_PROMPTS
       }}
