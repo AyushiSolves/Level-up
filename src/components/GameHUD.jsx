@@ -6,7 +6,6 @@ import {
   Star,
   Crown,
   Briefcase,
-  Skull,
   Trophy,
   Zap,
   Settings,

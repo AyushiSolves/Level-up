@@ -8,7 +8,6 @@ import {
   Star,
   Target,
   Flame,
-  Skull,
   ShieldCheck,
   CheckCircle2,
   Zap,
@@ -18,14 +17,13 @@ import { motion } from 'framer-motion';
 
 export const QuestsPage = () => {
   const { quests, energyLevel, setAddQuestModalOpen, setActiveTab } = useGameState();
-  const [selectedTab, setSelectedTab] = useState('daily'); // 'daily' | 'main' | 'side' | 'challenges' | 'boss'
+  const [selectedTab, setSelectedTab] = useState('daily'); // 'daily' | 'main' | 'side' | 'challenges'
 
   const missionTabs = [
     { id: 'daily', label: 'DAILY MISSIONS', icon: Swords, count: quests.length },
     { id: 'main', label: 'MAIN CAMPAIGN', icon: Compass, count: 2 },
     { id: 'side', label: 'SIDE BOUNTIES', icon: Target, count: 3 },
-    { id: 'challenges', label: 'APEX CHALLENGES', icon: Flame, count: 2 },
-    { id: 'boss', label: 'BOSS STRIKES', icon: Skull, count: 1 }
+    { id: 'challenges', label: 'APEX CHALLENGES', icon: Flame, count: 2 }
   ];
 
   // Campaign & Side mock missions that feed the RPG narrative
@@ -235,25 +233,6 @@ export const QuestsPage = () => {
             className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-heading font-bold text-xs uppercase"
           >
             ENGAGE CHALLENGE IN DAILY LOG
-          </button>
-        </div>
-      )}
-
-      {/* Tab 5: Boss Strikes */}
-      {selectedTab === 'boss' && (
-        <div className="game-hud-panel rounded-2xl p-6 text-center space-y-4 border border-red-500/40">
-          <Skull className="w-10 h-10 text-red-500 mx-auto animate-pulse" />
-          <h3 className="font-heading font-black text-xl text-slate-100 uppercase text-glow-amber">
-            STRIKE: PROCRASTINATION BEHEMOTH (1,500 HP)
-          </h3>
-          <p className="text-xs text-slate-400 font-sans max-w-lg mx-auto">
-            Direct team damage can be monitored in the dedicated Tactical World Raid room. Complete verified daily quests to deal up to 150 DMG per strike!
-          </p>
-          <button
-            onClick={() => setActiveTab('boss')}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-heading font-bold text-xs uppercase tracking-wider shadow-lg shadow-red-950/80 cursor-pointer"
-          >
-            ENTER TACTICAL RAID ROOM &rarr;
           </button>
         </div>
       )}
