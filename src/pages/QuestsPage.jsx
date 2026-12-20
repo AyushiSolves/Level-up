@@ -1,10 +1,12 @@
 import React from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { QuestCard } from '../components/QuestCard';
-import { Swords, Plus } from 'lucide-react';
+import { Swords, Plus, Lock, Unlock, CheckCircle2 } from 'lucide-react';
 
 export const QuestsPage = () => {
-  const { quests, energyLevel, setAddQuestModalOpen } = useGameState();
+  const { quests, energyLevel, setAddQuestModalOpen, todayXP, dailyGoal, isDailyUnlocked } = useGameState();
+
+  const dailyPct = Math.min(100, Math.round((todayXP / dailyGoal) * 100));
 
   return (
     <div className="space-y-6 pb-24 pt-1">
@@ -30,6 +32,65 @@ export const QuestsPage = () => {
           <Plus className="w-4 h-4" />
           <span>ENLIST CUSTOM MISSION</span>
         </button>
+      </div>
+
+      {/* Daily 2/2 Gate Banner */}
+      <div
+        className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          isDailyUnlocked
+            ? 'bg-emerald-950/35 border-emerald-500/40'
+            : todayXP === 1
+            ? 'bg-amber-950/30 border-amber-500/40'
+            : 'bg-slate-900/70 border-cyan-500/30'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={`p-2 rounded-xl border shrink-0 ${
+              isDailyUnlocked
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : todayXP === 1
+                ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                : 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
+            }`}
+          >
+            {isDailyUnlocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-heading font-bold text-xs uppercase tracking-wider text-slate-100">
+                DAILY GATE: {Math.min(todayXP, dailyGoal)}/{dailyGoal} TODAY
+              </span>
+              {isDailyUnlocked && (
+                <span className="text-[10px] font-cyber font-bold text-emerald-300 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> UNLOCKED
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-300 font-sans mt-0.5">
+              {isDailyUnlocked
+                ? `2/2 today — Shop & Arcade Hall unlocked for the rest of the day!${todayXP > 2 ? ` (${todayXP} tasks completed today)` : ''}`
+                : todayXP === 1
+                ? '1/2 today: 1 more task to unlock Shop'
+                : '0/2 today: Complete 2 tasks today to unlock Shop & Arcade Hall'}
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full sm:w-44 shrink-0">
+          <div className="h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                isDailyUnlocked
+                  ? 'bg-gradient-to-r from-emerald-400 to-teal-400'
+                  : todayXP === 1
+                  ? 'bg-gradient-to-r from-amber-400 to-cyan-400'
+                  : 'bg-cyan-500'
+              }`}
+              style={{ width: `${dailyPct}%` }}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Daily & Custom Task List */}

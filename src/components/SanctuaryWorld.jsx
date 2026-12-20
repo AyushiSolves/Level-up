@@ -27,6 +27,9 @@ export const SanctuaryWorld = () => {
     spendableXP,
     levelProgressXP,
     levelTargetXP,
+    todayXP,
+    dailyGoal,
+    isDailyUnlocked,
     quests,
     worldStations,
     energyLevel,
@@ -96,7 +99,7 @@ export const SanctuaryWorld = () => {
             soundFX.playClick();
             setActiveTab('character');
           }}
-          title={`Hero Profile: Lv. ${player.level} ${player.title} (${levelProgressXP}/${levelTargetXP} XP • Wallet: ${spendableXP} XP)`}
+          title={`Hero Profile: Lv. ${player.level} ${player.title} (${levelProgressXP}/${levelTargetXP} XP • Wallet: ${spendableXP} XP • Today: ${Math.min(todayXP, dailyGoal)}/${dailyGoal})`}
           className="absolute rounded-2xl hover:bg-purple-500/15 cursor-pointer transition-colors"
           style={{ left: '1.5%', top: '1.5%', width: '23%', height: '8.5%' }}
         />
@@ -197,9 +200,14 @@ export const SanctuaryWorld = () => {
         <div
           onClick={() => {
             soundFX.playClick();
-            addToast("Active Quest: Complete 2 Python problems (+1 XP)", "info");
+            const dailyMsg = isDailyUnlocked
+              ? '2/2 today — Shop & Arcade unlocked'
+              : todayXP === 1
+              ? '1/2 today: 1 more task to unlock Shop'
+              : '0/2 today: Complete 2 tasks to unlock Shop & Arcade';
+            addToast(dailyMsg, "info");
           }}
-          title="Notifications & Quest Dispatch"
+          title="Notifications & Daily Gate Status"
           className="absolute rounded-full hover:bg-purple-400/20 cursor-pointer transition-colors"
           style={{ right: '1.7%', top: '2%', width: '2.8%', height: '7%' }}
         />

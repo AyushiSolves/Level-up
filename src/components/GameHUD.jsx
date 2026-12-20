@@ -26,6 +26,9 @@ export const GameHUD = () => {
     spendableXP,
     levelProgressXP,
     levelTargetXP,
+    todayXP,
+    dailyGoal,
+    isDailyUnlocked,
     activeTab,
     setActiveTab,
     energyLevel,
@@ -132,6 +135,29 @@ export const GameHUD = () => {
               <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
               <span className="hidden sm:inline">Wallet:</span>
               <span>{spendableXP} XP</span>
+            </div>
+
+            <div
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('quests');
+              }}
+              title={
+                isDailyUnlocked
+                  ? `2/2 today (${todayXP} completed) — Shop & Arcade Hall unlocked for today!`
+                  : todayXP === 1
+                  ? '1/2 today: 1 more task to unlock Shop'
+                  : '0/2 today: Complete 2 tasks today to unlock Shop & Arcade'
+              }
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-heading font-bold shadow-md cursor-pointer transition-colors border ${
+                isDailyUnlocked
+                  ? 'bg-emerald-950/80 border-emerald-400/60 text-emerald-300 hover:border-emerald-300'
+                  : 'bg-[#0d1226]/90 border-cyan-500/40 text-cyan-300 hover:border-cyan-400'
+              }`}
+            >
+              <Target className={`w-3.5 h-3.5 ${isDailyUnlocked ? 'text-emerald-400' : 'text-cyan-400'}`} />
+              <span>Today: {Math.min(todayXP, dailyGoal)}/{dailyGoal}</span>
+              {isDailyUnlocked && <Check className="w-3 h-3 text-emerald-400" />}
             </div>
           </div>
 

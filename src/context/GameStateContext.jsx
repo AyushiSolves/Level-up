@@ -67,13 +67,17 @@ const loadPersistedState = () => {
       });
     }
 
-    const todayObj =
-      parsed.today && typeof parsed.today === 'object'
-        ? {
-            date: typeof parsed.today.date === 'string' ? parsed.today.date : defaults.today.date,
-            xp: Number.isFinite(Number(parsed.today.xp)) && Number(parsed.today.xp) >= 0 ? Number(parsed.today.xp) : 0
-          }
-        : defaults.today;
+    const isSameLocalDay =
+      parsed.today &&
+      typeof parsed.today === 'object' &&
+      parsed.today.date === defaults.today.date;
+
+    const todayObj = isSameLocalDay
+      ? {
+          date: defaults.today.date,
+          xp: Number.isFinite(Number(parsed.today.xp)) && Number(parsed.today.xp) >= 0 ? Number(parsed.today.xp) : 0
+        }
+      : defaults.today;
 
     return {
       version: 1,
@@ -181,6 +185,24 @@ export const GameStateProvider = ({ children }) => {
 
   const levelTargetXP = 25;
   const levelProgressXP = lifetimeXP % levelTargetXP;
+  const dailyGoal = 2;
+  const todayXP = today.date === getLocalDateKey() ? today.xp : 0;
+  const isDailyUnlocked = todayXP >= dailyGoal;
+
+  // Reset today's counter automatically if local midnight passes while the tab stays open
+  useEffect(() => {
+    const checkMidnightRollover = () => {
+      const nowKey = getLocalDateKey();
+      setToday(prev => (prev.date === nowKey ? prev : { date: nowKey, xp: 0 }));
+    };
+
+    const intervalId = setInterval(checkMidnightRollover, 30000);
+    document.addEventListener('visibilitychange', checkMidnightRollover);
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', checkMidnightRollover);
+    };
+  }, []);
 
   // Persist version 1 state to localStorage under levelup_v2_data
   useEffect(() => {
@@ -287,19 +309,28 @@ export const GameStateProvider = ({ children }) => {
     setTimeout(() => setCharacterReacting(false), 1200);
     setTimeout(() => setNovaReacting(false), 2000);
 
-    // 4. Nova speech update
-    setNovaSpeech(`Outstanding! +1 XP and +1 ${mainAttrKey.toUpperCase()} earned for completing ${questTitle}!`);
-
-    // 5. Update Spendable, Lifetime, Today & History counters
+    // 4. Update Spendable, Lifetime, Today, Active Days & History counters
     const dateKey = getLocalDateKey();
+    const prevDayXP = today.date === dateKey ? today.xp : 0;
+    const nextDayXP = prevDayXP + baseXP;
     const nextSpendable = spendableXP + baseXP;
     const nextLifetime = lifetimeXP + baseXP;
     setSpendableXP(nextSpendable);
     setLifetimeXP(nextLifetime);
-    setToday(prevToday => {
-      const currentDayXP = prevToday.date === dateKey ? prevToday.xp : 0;
-      return { date: dateKey, xp: currentDayXP + baseXP };
-    });
+    setToday({ date: dateKey, xp: nextDayXP });
+
+    if (prevDayXP < dailyGoal && nextDayXP === dailyGoal) {
+      setActiveDays(prev => prev + 1);
+    }
+
+    // 5. Nova speech update with daily 2/2 gate cues
+    if (nextDayXP === 1) {
+      setNovaSpeech(`1/2 today: 1 more task to unlock Shop! (+1 XP & +1 ${mainAttrKey.toUpperCase()} earned)`);
+    } else if (prevDayXP < dailyGoal && nextDayXP === dailyGoal) {
+      setNovaSpeech(`2/2 today! Shop & Arcade Hall unlocked for today.`);
+    } else {
+      setNovaSpeech(`Outstanding! +1 XP and +1 ${mainAttrKey.toUpperCase()} earned for completing ${questTitle}!`);
+    }
 
     const existingHistory = history.find(entry => entry.date === dateKey);
     const nextHistory = existingHistory
@@ -375,8 +406,15 @@ export const GameStateProvider = ({ children }) => {
       expiresAt
     });
 
+    const completionToastMessage =
+      nextDayXP === 1
+        ? `1/2 today: 1 more task to unlock Shop (+1 XP)`
+        : prevDayXP < dailyGoal && nextDayXP === dailyGoal
+        ? `2/2 today! Shop & Arcade Hall unlocked (+1 XP)`
+        : `+1 XP & +1 ${mainAttrKey.toUpperCase()} — ${questTitle} completed!`;
+
     addToast(
-      `+1 XP & +1 ${mainAttrKey.toUpperCase()} — ${questTitle} completed!`,
+      completionToastMessage,
       'xp',
       baseXP,
       {
@@ -440,6 +478,7 @@ export const GameStateProvider = ({ children }) => {
 
     const nextSpendable = Math.max(0, spendableXP - 1);
     const nextLifetime = Math.max(0, lifetimeXP - 1);
+    const wasTwoOutOfTwo = today.date === dateKey && today.xp === dailyGoal;
     setSpendableXP(nextSpendable);
     setLifetimeXP(nextLifetime);
 
@@ -447,6 +486,10 @@ export const GameStateProvider = ({ children }) => {
       if (prevToday.date !== dateKey) return prevToday;
       return { date: dateKey, xp: Math.max(0, prevToday.xp - 1) };
     });
+
+    if (wasTwoOutOfTwo) {
+      setActiveDays(prev => Math.max(0, prev - 1));
+    }
 
     const nextHistory = history
       .map(entry =>
@@ -590,6 +633,9 @@ export const GameStateProvider = ({ children }) => {
         levelProgressXP,
         levelTargetXP,
         today,
+        todayXP,
+        dailyGoal,
+        isDailyUnlocked,
         activeDays,
         skills,
         history,
