@@ -27,7 +27,6 @@ export const GameStateProvider = ({ children }) => {
   const [levelUpModalOpen, setLevelUpModalOpen] = useState(false);
   const [levelUpData, setLevelUpData] = useState(null);
   const [aiModalOpen, setAiModalOpen] = useState(false);
-  const [selectedWorldItem, setSelectedWorldItem] = useState(null);
   const [addQuestModalOpen, setAddQuestModalOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [energyLevel, setEnergyLevel] = useState('balanced'); // 'low' | 'balanced' | 'high'
@@ -371,8 +370,6 @@ export const GameStateProvider = ({ children }) => {
         levelUpData,
         aiModalOpen,
         setAiModalOpen,
-        selectedWorldItem,
-        setSelectedWorldItem,
         addQuestModalOpen,
         setAddQuestModalOpen,
         soundEnabled,

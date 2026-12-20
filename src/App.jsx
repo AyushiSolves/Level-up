@@ -5,7 +5,6 @@ import { FlyingXP } from './components/FlyingXP';
 import { LevelUpModal } from './components/LevelUpModal';
 import { AICoachModal } from './components/AICoachModal';
 import { AddQuestModal } from './components/AddQuestModal';
-import { WorldItemModal } from './components/WorldItemModal';
 import { FrictionCrusherModal } from './components/FrictionCrusherModal';
 import { ProofVerificationModal } from './components/ProofVerificationModal';
 import { ToastNotification } from './components/ToastNotification';
@@ -64,7 +63,6 @@ const MainContent = () => {
       <LevelUpModal />
       <AICoachModal />
       <AddQuestModal />
-      <WorldItemModal />
       <FrictionCrusherModal
         quest={frictionModalQuest}
         isOpen={Boolean(frictionModalQuest)}

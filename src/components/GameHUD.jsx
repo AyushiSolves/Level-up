@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { soundFX } from '../utils/audioFX';
+import sanctuaryBg from '../assets/sanctuary-bg.jpg';
 
 export const GameHUD = () => {
   const {
@@ -81,7 +82,7 @@ export const GameHUD = () => {
               <div
                 className="w-full h-full rounded-full bg-slate-900 border border-purple-300/40 overflow-hidden bg-cover bg-no-repeat"
                 style={{
-                  backgroundImage: "url('/sanctuary-bg.jpg')",
+                  backgroundImage: `url(${sanctuaryBg})`,
                   backgroundPosition: "3.2% 3.2%",
                   backgroundSize: "1600%"
                 }}
