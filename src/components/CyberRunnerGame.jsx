@@ -5,7 +5,7 @@ import { Play, RotateCcw, Trophy, Zap, ShieldAlert, ArrowLeft, ArrowRight } from
 import { soundFX } from '../utils/audioFX';
 
 export const CyberRunnerGame = ({ onBack }) => {
-  const { player, addToast } = useGameState();
+  const { addToast } = useGameState();
   const [gameState, setGameState] = useState('start'); // start, playing, gameover
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(1200);
@@ -57,7 +57,7 @@ export const CyberRunnerGame = ({ onBack }) => {
         setObstacles(prev => [...prev, { id: Date.now() + Math.random(), lane, y: 0 }]);
       }
 
-      // Spawn XP Orbs
+      // Spawn Energy Orbs
       if (spawnTimer % 4 === 0) {
         const lane = Math.floor(Math.random() * 3);
         setOrbs(prev => [...prev, { id: Date.now() + Math.random(), lane, y: 0 }]);
@@ -92,7 +92,7 @@ export const CyberRunnerGame = ({ onBack }) => {
       setGameState('gameover');
       if (scoreRef.current > highScore) {
         setHighScore(scoreRef.current);
-        addToast(`NEW HIGH SCORE: ${scoreRef.current}!`, 'xp');
+        addToast(`NEW HIGH SCORE: ${scoreRef.current}!`, 'info');
       }
     }
 
@@ -152,7 +152,7 @@ export const CyberRunnerGame = ({ onBack }) => {
               CYBER RUNNER 2099
             </h3>
             <p className="text-xs text-slate-400 font-sans max-w-xs">
-              Dodge red obstacle glitches and collect glowing XP orbs! Use Left/Right arrow keys to move.
+              Dodge red obstacle glitches and collect glowing energy orbs! (Arcade score only — 0 XP earned) Use Left/Right arrow keys to move.
             </p>
             <button
               onClick={startGame}
@@ -198,7 +198,7 @@ export const CyberRunnerGame = ({ onBack }) => {
           </div>
         ))}
 
-        {/* Falling XP Orbs */}
+        {/* Falling Energy Orbs */}
         {gameState === 'playing' && orbs.map(orb => (
           <div
             key={orb.id}

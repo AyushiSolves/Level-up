@@ -3,9 +3,10 @@ import { useGameState } from '../context/GameStateContext';
 import { CyberRunnerGame } from './CyberRunnerGame';
 import { HackingPuzzleGame } from './HackingPuzzleGame';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gamepad2, X, Zap, Cpu, Play } from 'lucide-react';
+import { Gamepad2, X, Zap, Cpu, Play, Lock, ArrowRight } from 'lucide-react';
 
 export const ArcadeHallModal = ({ isOpen, onClose }) => {
+  const { isDailyUnlocked, todayXP, dailyGoal, setActiveTab } = useGameState();
   const [selectedGame, setSelectedGame] = useState(null); // null, 'runner', 'puzzle'
 
   if (!isOpen) return null;
@@ -30,7 +31,7 @@ export const ArcadeHallModal = ({ isOpen, onClose }) => {
                   ARCADE GAME HALL
                 </h3>
                 <p className="text-xs text-slate-400 font-sans">
-                  Guilt-free 3-minute mini-game breaks earned through real-world quest progress
+                  Guilt-free 3-minute mini-game breaks — costs 0 XP, earns 0 XP
                 </p>
               </div>
             </div>
@@ -45,8 +46,36 @@ export const ArcadeHallModal = ({ isOpen, onClose }) => {
             </button>
           </div>
 
-          {/* Render Active Mini-Game or Game Selection Grid */}
-          {selectedGame === 'runner' ? (
+          {/* Render Locked Gate, Active Mini-Game, or Game Selection Grid */}
+          {!isDailyUnlocked ? (
+            <div className="my-2 rounded-2xl border border-amber-500/40 bg-slate-900/80 p-6 text-center flex flex-col items-center gap-4">
+              <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
+                <Lock className="w-7 h-7" />
+              </div>
+              <div className="space-y-1.5 max-w-md">
+                <h4 className="font-heading font-bold text-base text-slate-100">
+                  ARCADE HALL LOCKED
+                </h4>
+                <p className="text-sm text-amber-200 font-sans">
+                  Complete 2 tasks today to unlock the Arcade Hall ({todayXP}/{dailyGoal} today)
+                </p>
+                <p className="text-xs text-slate-400 font-cyber uppercase tracking-wider">
+                  Costs 0 XP, earns 0 XP
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setSelectedGame(null);
+                  onClose();
+                  setActiveTab('quests');
+                }}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-heading font-black text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
+              >
+                <span>GO TO MISSIONS</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          ) : selectedGame === 'runner' ? (
             <CyberRunnerGame onBack={() => setSelectedGame(null)} />
           ) : selectedGame === 'puzzle' ? (
             <HackingPuzzleGame onBack={() => setSelectedGame(null)} />
@@ -71,7 +100,7 @@ export const ArcadeHallModal = ({ isOpen, onClose }) => {
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 font-sans">
-                    Dodge red glitch obstacles and collect XP orbs in high-speed cyber dash!
+                    Dodge red glitch obstacles and collect energy orbs in a high-speed cyber dash!
                   </p>
                 </div>
 

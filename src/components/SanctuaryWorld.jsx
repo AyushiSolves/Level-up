@@ -268,12 +268,22 @@ export const SanctuaryWorld = () => {
             soundFX.playClick();
             setArcadeOpen(true);
           }}
-          title="Play Cyber Runner 2099 & Neural Hack Mini-Games"
+          title={
+            isDailyUnlocked
+              ? "Play Cyber Runner 2099 & Neural Hack Mini-Games"
+              : `Arcade Hall locked (${todayXP}/${dailyGoal} tasks today)`
+          }
           className="absolute rounded-2xl hover:scale-105 hover:bg-purple-500/20 border border-transparent hover:border-purple-400/60 cursor-pointer transition-all group"
           style={{ left: '4.5%', top: '46%', width: '13%', height: '38%' }}
         >
-          <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-purple-950/90 border border-purple-400 text-purple-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
-            [PLAY ARCADE MINI-GAMES]
+          <span
+            className={`opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity border ${
+              isDailyUnlocked
+                ? 'bg-purple-950/90 border-purple-400 text-purple-200'
+                : 'bg-amber-950/90 border-amber-400 text-amber-200'
+            }`}
+          >
+            {isDailyUnlocked ? '[PLAY ARCADE MINI-GAMES]' : `[ARCADE LOCKED (${todayXP}/${dailyGoal})]`}
           </span>
         </div>
 

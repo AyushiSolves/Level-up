@@ -66,7 +66,7 @@ export const HackingPuzzleGame = ({ onBack }) => {
 
       if (nextLevel > 5) {
         setGameState('success');
-        addToast('NEURAL HACK SUCCESSFUL! +100 BONUS XP', 'xp');
+        addToast('NEURAL HACK COMPLETE! (Arcade break — 0 XP)', 'info');
       } else {
         const nextSeq = [...sequence, Math.floor(Math.random() * 4)];
         setSequence(nextSeq);
