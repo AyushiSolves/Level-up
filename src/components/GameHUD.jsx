@@ -6,7 +6,6 @@ import {
   Star,
   Crown,
   Briefcase,
-  Trophy,
   Zap,
   Settings,
   Bell,
@@ -43,8 +42,7 @@ export const GameHUD = () => {
     { id: 'quests', label: 'Missions', icon: Target },
     { id: 'skills', label: 'Skills', icon: Star },
     { id: 'character', label: 'Hero', icon: Crown },
-    { id: 'inventory', label: 'Inventory', icon: Briefcase },
-    { id: 'achievements', label: 'Trophies', icon: Trophy }
+    { id: 'inventory', label: 'Inventory', icon: Briefcase }
   ];
 
   const handleSelectEnergy = (mode) => {
@@ -256,10 +254,6 @@ export const GameHUD = () => {
                     </div>
 
                     <div className="space-y-2 mt-2 max-h-56 overflow-y-auto">
-                      <div className="p-2 rounded-xl bg-purple-950/40 border border-purple-500/30 text-xs">
-                        <span className="text-amber-400 font-bold block text-[10px]">TROPHY UNLOCKED</span>
-                        <p className="text-slate-200 text-xs mt-0.5">Consistency King: 14-day daily quest streak achieved!</p>
-                      </div>
                       <div className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
                         <span className="text-cyan-400 font-bold block text-[10px]">MISSION DISPATCH</span>
                         <p className="text-slate-300 text-xs mt-0.5">Level Up Your Skills: Reach Level 25 (+300 XP)</p>

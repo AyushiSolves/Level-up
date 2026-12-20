@@ -9,7 +9,6 @@ import {
   Flower2,
   Bot,
   Sparkles,
-  Trophy,
   CheckCircle2,
   Flame,
   X,
@@ -389,18 +388,7 @@ export const SanctuaryWorld = () => {
           </span>
         </div>
 
-        {/* Bottom-Left: New Achievement Badge */}
-        <div
-          onClick={() => {
-            soundFX.playClick();
-            setActiveTab('achievements');
-          }}
-          title="New Achievement! Click to view Trophy Sanctuary"
-          className="absolute rounded-full hover:scale-105 hover:bg-purple-500/25 border border-transparent hover:border-amber-400/60 cursor-pointer transition-all"
-          style={{ left: '1.5%', bottom: '2.5%', width: '19%', height: '8.5%' }}
-        />
-
-        {/* Bottom Navigation Dock Hotspots — 6 tabs (no Boss Raid) */}
+        {/* Bottom Navigation Dock Hotspots — 5 active tabs */}
         <div
           className="absolute flex items-center justify-between"
           style={{ left: '23%', bottom: '2%', width: '54%', height: '9%' }}
@@ -442,14 +430,7 @@ export const SanctuaryWorld = () => {
             title="Inventory"
             className="w-[16%] h-full rounded-full cursor-pointer hover:bg-cyan-500/20"
           />
-          <button
-            onClick={() => {
-              soundFX.playClick();
-              setActiveTab('achievements');
-            }}
-            title="Trophies"
-            className="w-[16%] h-full rounded-full cursor-pointer hover:bg-cyan-500/20"
-          />
+          <div className="w-[16%] h-full pointer-events-none" aria-hidden="true" />
         </div>
       </div>
 

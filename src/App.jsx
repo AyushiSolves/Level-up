@@ -15,7 +15,6 @@ import { QuestsPage } from './pages/QuestsPage';
 import { SkillsPage } from './pages/SkillsPage';
 import { CharacterPage } from './pages/CharacterPage';
 import { InventoryPage } from './pages/InventoryPage';
-import { AchievementsPage } from './pages/AchievementsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 
 const MainContent = () => {
@@ -39,8 +38,6 @@ const MainContent = () => {
         return <CharacterPage />;
       case 'inventory':
         return <InventoryPage />;
-      case 'achievements':
-        return <AchievementsPage />;
       case 'analytics':
         return <AnalyticsPage />;
       default:

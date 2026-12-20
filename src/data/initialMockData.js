@@ -688,64 +688,6 @@ export const INITIAL_INVENTORY = [
   }
 ];
 
-export const INITIAL_ACHIEVEMENTS = [
-  {
-    id: "ach-1",
-    name: "First Steps",
-    description: "Complete your first real-world quest in LEVEL UP",
-    icon: "Trophy",
-    rewardXP: 100,
-    unlocked: true,
-    progress: "1/1",
-    category: "Beginner",
-    criteria: "Complete 1 quest"
-  },
-  {
-    id: "ach-2",
-    name: "Code Apprentice",
-    description: "Complete 10 programming and computer science quests",
-    icon: "Code2",
-    rewardXP: 300,
-    unlocked: true,
-    progress: "10/10",
-    category: "Coding",
-    criteria: "10 Coding quests verified"
-  },
-  {
-    id: "ach-3",
-    name: "Iron Discipline",
-    description: "Maintain a 7-day consistency streak without skipping",
-    icon: "Flame",
-    rewardXP: 250,
-    unlocked: true,
-    progress: "14/7",
-    category: "Discipline",
-    criteria: "7-day active streak"
-  },
-  {
-    id: "ach-4",
-    name: "Knowledge Seeker",
-    description: "Develop 3 different skill trees beyond Tier 2",
-    icon: "Brain",
-    rewardXP: 450,
-    unlocked: true,
-    progress: "3/3 Trees",
-    category: "Knowledge",
-    criteria: "3 Skill Trees advanced"
-  },
-  {
-    id: "ach-5",
-    name: "Ascendant Builder (Level 25)",
-    description: "Reach Level 25 and unlock the Focused Builder title + Explorer Jacket",
-    icon: "Zap",
-    rewardXP: 500,
-    unlocked: false,
-    progress: "Level 24/25",
-    category: "Milestone",
-    criteria: "Reach Player Level 25"
-  }
-];
-
 // Context-Aware Stage 1 & 2 Prompts
 export const AI_COACH_PROMPTS = [
   {

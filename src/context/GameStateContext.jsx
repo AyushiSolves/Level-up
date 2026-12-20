@@ -5,7 +5,6 @@ import {
   HIERARCHICAL_SKILL_TREES,
   WORLD_STATIONS,
   INITIAL_INVENTORY,
-  INITIAL_ACHIEVEMENTS,
   AI_COACH_PROMPTS
 } from '../data/initialMockData';
 import confetti from 'canvas-confetti';
@@ -19,7 +18,6 @@ export const GameStateProvider = ({ children }) => {
   const [skillTrees, setSkillTrees] = useState(HIERARCHICAL_SKILL_TREES);
   const [worldStations, setWorldStations] = useState(WORLD_STATIONS);
   const [inventory, setInventory] = useState(INITIAL_INVENTORY);
-  const [achievements, setAchievements] = useState(INITIAL_ACHIEVEMENTS);
   const [activeTab, setActiveTab] = useState('home');
   const [toasts, setToasts] = useState([]);
   const [flyingParticles, setFlyingParticles] = useState([]);
@@ -150,15 +148,6 @@ export const GameStateProvider = ({ children }) => {
             item.id === 'outfit-explorer'
               ? { ...item, unlocked: true }
               : item
-          )
-        );
-
-        // Unlock Level 25 Achievement
-        setAchievements(prevAch =>
-          prevAch.map(ach =>
-            ach.id === 'ach-5'
-              ? { ...ach, unlocked: true, progress: "Level 25/25" }
-              : ach
           )
         );
 
@@ -369,7 +358,6 @@ export const GameStateProvider = ({ children }) => {
         skillTrees,
         worldStations,
         inventory,
-        achievements,
         activeTab,
         setActiveTab,
         toasts,
