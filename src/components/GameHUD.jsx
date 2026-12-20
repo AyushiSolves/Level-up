@@ -7,6 +7,7 @@ import {
   Crown,
   Briefcase,
   Zap,
+  BarChart3,
   Settings,
   Bell,
   Volume2,
@@ -263,6 +264,22 @@ export const GameHUD = () => {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Analytics View */}
+            <button
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('analytics');
+              }}
+              title="Growth & Progress Analytics"
+              className={`w-9 h-9 rounded-full bg-[#0d1226]/90 border flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md ${
+                activeTab === 'analytics'
+                  ? 'border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.4)]'
+                  : 'border-slate-700/60 hover:border-cyan-400 text-slate-300 hover:text-cyan-300'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+            </button>
 
             {/* Settings (Audio Toggle) */}
             <button

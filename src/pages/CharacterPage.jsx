@@ -11,9 +11,11 @@ import {
   Palette,
   MessageSquare,
   Briefcase,
-  ArrowRight
+  ArrowRight,
+  BarChart3
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { soundFX } from '../utils/audioFX';
 
 const ATTR_ICONS = {
   Brain: Brain,
@@ -59,6 +61,17 @@ export const CharacterPage = () => {
             <span className="text-xs text-amber-400 font-cyber bg-amber-950/50 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
               Wallet: {spendableXP} XP
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('analytics');
+              }}
+              className="ml-auto px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 text-xs font-cyber font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>View Analytics</span>
+            </button>
           </div>
 
           <p className="text-xs text-slate-400 font-sans max-w-xl">
