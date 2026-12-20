@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   INITIAL_PLAYER,
   INITIAL_QUESTS,
-  HIERARCHICAL_SKILL_TREES,
+  INITIAL_SKILLS,
   WORLD_STATIONS,
   INITIAL_INVENTORY,
   AI_COACH_PROMPTS
@@ -29,7 +29,7 @@ const createDefaultPersistedState = () => ({
   lifetimeXP: 0,
   today: { date: getLocalDateKey(), xp: 0 },
   activeDays: 0,
-  skills: [],
+  skills: INITIAL_SKILLS.map(s => ({ ...s })),
   attributes: {
     intelligence: 0,
     discipline: 0,
@@ -165,7 +165,6 @@ export const GameStateProvider = ({ children }) => {
   const [attributeTotals, setAttributeTotals] = useState(initialSaved.attributes);
   const [player, setPlayer] = useState(() => buildPlayerFromState(initialSaved));
   const [quests, setQuests] = useState(initialSaved.tasks);
-  const [skillTrees, setSkillTrees] = useState(HIERARCHICAL_SKILL_TREES);
   const [worldStations, setWorldStations] = useState(WORLD_STATIONS);
   const [inventory, setInventory] = useState(() => buildInventoryFromState(initialSaved));
   const [activeTab, setActiveTab] = useState('home');
@@ -178,6 +177,7 @@ export const GameStateProvider = ({ children }) => {
   const [levelUpData, setLevelUpData] = useState(null);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [addQuestModalOpen, setAddQuestModalOpen] = useState(false);
+  const [preselectedSkillId, setPreselectedSkillId] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [energyLevel, setEnergyLevel] = useState('balanced'); // 'low' | 'balanced' | 'high'
   const [frictionModalQuest, setFrictionModalQuest] = useState(null);
@@ -279,7 +279,9 @@ export const GameStateProvider = ({ children }) => {
     const variant = targetQuest.variants ? (targetQuest.variants[energyLevel] || targetQuest.variants.balanced) : null;
     const questTitle = variant ? variant.title : targetQuest.name;
     const baseXP = 1;
+    const linkedSkill = targetQuest.skillId ? skills.find(s => s.id === targetQuest.skillId) : null;
     const rawAttrKey =
+      linkedSkill?.attribute ||
       targetQuest.attribute ||
       (variant?.attributes ? Object.keys(variant.attributes)[0] : null) ||
       getAttributeForCategory(targetQuest.category);
@@ -433,32 +435,6 @@ export const GameStateProvider = ({ children }) => {
         undoAction: undoToken
       }
     );
-
-    // 9. Progress Related Hierarchical Skill Tree Nodes
-    setSkillTrees(prevTrees => {
-      let targetTreeId = 'tree-discipline';
-      if (targetQuest.category === 'Coding') targetTreeId = 'tree-programming';
-      else if (targetQuest.category === 'Fitness') targetTreeId = 'tree-fitness';
-      else if (targetQuest.category === 'Knowledge') targetTreeId = 'tree-knowledge';
-
-      return prevTrees.map(tree => {
-        if (tree.id !== targetTreeId) return tree;
-
-        const updatedNodes = tree.nodes.map(node => {
-          if (node.status === 'active') {
-            const nextPct = Math.min(100, node.percentage + 8);
-            if (nextPct >= 100) {
-              addToast(`SKILL NODE MASTERED: ${node.title}!`, 'xp');
-              return { ...node, percentage: 100, level: 'Mastered', status: 'mastered' };
-            }
-            return { ...node, percentage: nextPct };
-          }
-          return node;
-        });
-
-        return { ...tree, nodes: updatedNodes };
-      });
-    });
   };
 
   // Reverse the latest task completion within 5 seconds (blocked if expired or XP already spent)
@@ -552,6 +528,49 @@ export const GameStateProvider = ({ children }) => {
 
     setNovaSpeech(`Friction crushed! Momentum engaged for "${targetQuest.name}". Finish the task to earn +1 XP.`);
     addToast(`🔥 MOMENTUM ENGAGED! Finish the task to earn +1 XP.`, 'info');
+  };
+
+  const createSkill = ({ name, attribute, topic = '' }) => {
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+    if (!trimmedName) {
+      addToast('Enter a skill name first.', 'info');
+      return { ok: false, reason: 'empty_name' };
+    }
+    if (!ATTRIBUTE_KEYS.includes(attribute)) {
+      addToast('Choose one of the 5 attributes for this skill.', 'info');
+      return { ok: false, reason: 'invalid_attribute' };
+    }
+
+    soundFX.playClick();
+    const trimmedTopic = typeof topic === 'string' ? topic.trim() : '';
+    const created = {
+      id: `skill-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: trimmedName,
+      attribute,
+      topic: trimmedTopic,
+      progress: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    setSkills(prev => [...prev, created]);
+    const attrLabel = INITIAL_PLAYER.attributes[attribute]?.name || attribute;
+    addToast(`Created skill "${trimmedName}" linked to ${attrLabel}`, 'info');
+    return { ok: true, skill: created };
+  };
+
+  const deleteSkill = (skillId) => {
+    const target = skills.find(s => s.id === skillId);
+    if (!target) return;
+
+    soundFX.playClick();
+    setSkills(prev => prev.filter(s => s.id !== skillId));
+    setQuests(prev =>
+      prev.map(q => (q.skillId === skillId ? { ...q, skillId: null } : q))
+    );
+    if (preselectedSkillId === skillId) {
+      setPreselectedSkillId(null);
+    }
+    addToast(`Removed skill "${target.name}". Existing tasks keep their attribute.`, 'info');
   };
 
   const createCustomQuest = (newQuest) => {
@@ -701,9 +720,10 @@ export const GameStateProvider = ({ children }) => {
         isDailyUnlocked,
         activeDays,
         skills,
+        createSkill,
+        deleteSkill,
         history,
         quests,
-        skillTrees,
         worldStations,
         inventory,
         nextShopGoal,
@@ -722,6 +742,8 @@ export const GameStateProvider = ({ children }) => {
         setAiModalOpen,
         addQuestModalOpen,
         setAddQuestModalOpen,
+        preselectedSkillId,
+        setPreselectedSkillId,
         soundEnabled,
         toggleSound,
         energyLevel,

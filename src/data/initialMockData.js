@@ -56,6 +56,31 @@ export const INITIAL_PLAYER = {
   equipped: {}
 };
 
+// Clean starter skills (0 progress each; editable & deletable)
+export const INITIAL_SKILLS = [
+  {
+    id: "skill-dsa",
+    name: "Learning DSA",
+    attribute: "intelligence",
+    topic: "CS & Coding",
+    progress: 0
+  },
+  {
+    id: "skill-habits",
+    name: "Daily Habits",
+    attribute: "discipline",
+    topic: "Daily Routine",
+    progress: 0
+  },
+  {
+    id: "skill-design",
+    name: "Product Design",
+    attribute: "creativity",
+    topic: "Design & Craft",
+    progress: 0
+  }
+];
+
 // Clean starter tasks (1 XP each)
 export const INITIAL_QUESTS = [
   {
@@ -63,6 +88,7 @@ export const INITIAL_QUESTS = [
     name: "Complete 2 Python problems",
     category: "Coding",
     attribute: "intelligence",
+    skillId: "skill-dsa",
     icon: "Code2",
     xp: 1,
     variants: {
@@ -98,6 +124,7 @@ export const INITIAL_QUESTS = [
     name: "Work out for 15 mins",
     category: "Fitness",
     attribute: "strength",
+    skillId: null,
     icon: "Dumbbell",
     xp: 1,
     variants: {
@@ -133,6 +160,7 @@ export const INITIAL_QUESTS = [
     name: "Read 1 tech article",
     category: "Knowledge",
     attribute: "intelligence",
+    skillId: null,
     icon: "BookOpen",
     xp: 1,
     variants: {
@@ -162,214 +190,6 @@ export const INITIAL_QUESTS = [
       }
     },
     completed: false
-  }
-];
-
-// Hierarchical Skill Trees
-export const HIERARCHICAL_SKILL_TREES = [
-  {
-    id: "tree-programming",
-    name: "Programming & Systems",
-    icon: "Code2",
-    category: "Coding",
-    color: "cyan",
-    attributeAffinity: "Intelligence",
-    description: "Mastery of software architecture, algorithmic logic, and artificial intelligence.",
-    nodes: [
-      {
-        id: "prog-node-1",
-        title: "Python Syntax & Basics",
-        level: "Mastered",
-        percentage: 100,
-        description: "Variables, control flow, functions, and standard libraries.",
-        status: "mastered",
-        bonus: "+15 Max Intelligence",
-        tier: 1
-      },
-      {
-        id: "prog-node-2",
-        title: "Data Structures & Complexity",
-        level: "In Progress",
-        percentage: 65,
-        description: "Arrays, hash tables, linked lists, and Big-O runtime analysis.",
-        status: "active",
-        bonus: "+20 Max Intelligence",
-        tier: 2
-      },
-      {
-        id: "prog-node-3",
-        title: "Algorithms & Problem Solving",
-        level: "Unlocked",
-        percentage: 20,
-        description: "Recursion, dynamic programming, and graph traversal.",
-        status: "unlocked",
-        bonus: "+25 Max Intelligence",
-        tier: 3
-      },
-      {
-        id: "prog-node-4",
-        title: "Applied AI & Machine Learning",
-        level: "Locked (Requires Tier 3 Mastery)",
-        percentage: 0,
-        description: "Neural architectures, embeddings, and prompt orchestration.",
-        status: "locked",
-        bonus: "+35 Max Intelligence & Title 'Cyber Wizard'",
-        tier: 4
-      }
-    ]
-  },
-  {
-    id: "tree-fitness",
-    name: "Physical Vitality & Power",
-    icon: "Dumbbell",
-    category: "Fitness",
-    color: "emerald",
-    attributeAffinity: "Strength",
-    description: "Physical stamina, muscular strength, and endurance conditioning.",
-    nodes: [
-      {
-        id: "fit-node-1",
-        title: "Daily Habit Consistency",
-        level: "Mastered",
-        percentage: 100,
-        description: "Daily movement protocol and circadian rhythm synchronization.",
-        status: "mastered",
-        bonus: "+10 Max Strength, +10 Discipline",
-        tier: 1
-      },
-      {
-        id: "fit-node-2",
-        title: "Progressive Overload Strength",
-        level: "In Progress",
-        percentage: 55,
-        description: "Compound lifts, calisthenics progressions, and core bracing.",
-        status: "active",
-        bonus: "+20 Max Strength",
-        tier: 2
-      },
-      {
-        id: "fit-node-3",
-        title: "Aerobic Engine & Endurance",
-        level: "Unlocked",
-        percentage: 30,
-        description: "Zone-2 cardio baselines and VO2 max conditioning intervals.",
-        status: "unlocked",
-        bonus: "+25 Max Strength",
-        tier: 3
-      },
-      {
-        id: "fit-node-4",
-        title: "Apex Mobility & Joint Armor",
-        level: "Locked (Requires Tier 3 Mastery)",
-        percentage: 0,
-        description: "Full-range connective tissue resilience and athletic flexibility.",
-        status: "locked",
-        bonus: "+30 Max Strength & Title 'Titan'",
-        tier: 4
-      }
-    ]
-  },
-  {
-    id: "tree-knowledge",
-    name: "Knowledge & Cognitive Synthesis",
-    icon: "BookOpen",
-    category: "Knowledge",
-    color: "purple",
-    attributeAffinity: "Intelligence",
-    description: "Deep reading, mental models, memory retention, and information architecture.",
-    nodes: [
-      {
-        id: "know-node-1",
-        title: "Active Reading & Note-Taking",
-        level: "Mastered",
-        percentage: 100,
-        description: "Marginalia, Zettelkasten concepts, and key takeaway distillation.",
-        status: "mastered",
-        bonus: "+15 Max Intelligence",
-        tier: 1
-      },
-      {
-        id: "know-node-2",
-        title: "Speed Reading & Information Flow",
-        level: "In Progress",
-        percentage: 70,
-        description: "Chunking, vocalization suppression, and analytical skimming.",
-        status: "active",
-        bonus: "+20 Max Intelligence",
-        tier: 2
-      },
-      {
-        id: "know-node-3",
-        title: "Mental Models & Systems Thinking",
-        level: "Unlocked",
-        percentage: 25,
-        description: "First-principles deduction, feedback loops, and probabilistic thinking.",
-        status: "unlocked",
-        bonus: "+25 Max Intelligence",
-        tier: 3
-      },
-      {
-        id: "know-node-4",
-        title: "Original Synthesis & Research",
-        level: "Locked (Requires Tier 3 Mastery)",
-        percentage: 0,
-        description: "Cross-disciplinary integration and long-form thesis formulation.",
-        status: "locked",
-        bonus: "+35 Max Intelligence & Title 'Polymath'",
-        tier: 4
-      }
-    ]
-  },
-  {
-    id: "tree-discipline",
-    name: "Discipline & Willpower Fortitude",
-    icon: "ShieldCheck",
-    category: "Discipline",
-    color: "amber",
-    attributeAffinity: "Discipline",
-    description: "Impulse resistance, deep focus immersion, and stoic habit mastery.",
-    nodes: [
-      {
-        id: "disc-node-1",
-        title: "Morning Routine Architecture",
-        level: "Mastered",
-        percentage: 100,
-        description: "Frictionless morning setup with zero early digital dopamine distraction.",
-        status: "mastered",
-        bonus: "+15 Max Discipline",
-        tier: 1
-      },
-      {
-        id: "disc-node-2",
-        title: "2-Minute Friction Crusher",
-        level: "In Progress",
-        percentage: 85,
-        description: "Immediate activation protocol to crush task-initiation procrastination.",
-        status: "active",
-        bonus: "+20 Max Discipline",
-        tier: 2
-      },
-      {
-        id: "disc-node-3",
-        title: "Deep Work Flow Immersion",
-        level: "Unlocked",
-        percentage: 40,
-        description: "Sustained 60+ minute uninterrupted cognitive immersion blocks.",
-        status: "unlocked",
-        bonus: "+25 Max Discipline",
-        tier: 3
-      },
-      {
-        id: "disc-node-4",
-        title: "Dopamine Fasting & Stoic Will",
-        level: "Locked (Requires Tier 3 Mastery)",
-        percentage: 0,
-        description: "Complete autonomy over impulses and hyper-stimulating distractions.",
-        status: "locked",
-        bonus: "+35 Max Discipline & Title 'Unshakable'",
-        tier: 4
-      }
-    ]
   }
 ];
 

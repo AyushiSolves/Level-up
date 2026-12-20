@@ -11,7 +11,7 @@ export const AICoachModal = () => {
     player,
     activeDays,
     energyLevel,
-    skillTrees,
+    skills,
     quests,
     addToast
   } = useGameState();
@@ -27,8 +27,10 @@ export const AICoachModal = () => {
   if (!aiModalOpen) return null;
 
   // Derive live context for intelligent responses
-  const activeTree = skillTrees.find(t => t.id === 'tree-programming') || skillTrees[0];
-  const activeNode = activeTree.nodes.find(n => n.status === 'active') || activeTree.nodes[1];
+  const leadSkill = skills.reduce(
+    (best, s) => (!best || (s.progress || 0) > (best.progress || 0) ? s : best),
+    null
+  );
   const attrs = player.attributes || {};
 
   // Find lowest and highest attribute
@@ -48,7 +50,9 @@ export const AICoachModal = () => {
       } else if (energyLevel === 'high') {
         novaResponse = `Under HIGH SPRINT MODE: Your energy reserves are primed! Tackle a deep-focus sprint like "Solve 4 Python Problems (Sprint)" or "High-Intensity Power Circuit (30m)" (+1 XP and +1 attribute point per completed task).`;
       } else {
-        novaResponse = `Under BALANCED MODE: Your active skill node is "${activeNode.title}" (${activeNode.percentage}%). Complete "Python Algorithm Practice" and 20 pages of "Knowledge Reading" to push this node toward 100% Mastery.`;
+        novaResponse = leadSkill
+          ? `Under BALANCED MODE: Keep building "${leadSkill.name}" (${leadSkill.progress || 0} tasks logged). Finish 2 tasks today to unlock the Shop and grow your attributes by +1 each.`
+          : `Under BALANCED MODE: Pick 2 steady tasks today to unlock the Shop and grow your 5 Attributes (+1 XP and +1 Attribute per task).`;
       }
     } else if (promptId === 'prompt-balance') {
       userText = "Analyze my 5 Character Attributes balance";
@@ -120,7 +124,7 @@ Based on your Level ${player.level} profile (${energyLevel.toUpperCase()} mode),
                 <h3 className="font-heading font-bold text-slate-100 text-base tracking-wider flex items-center gap-2">
                   NOVA <span className="text-xs text-cyan-400 font-cyber font-normal uppercase">AI Context Companion (Stage 2)</span>
                 </h3>
-                <p className="text-[11px] text-slate-400">Understands your level, attributes, skill tree & energy mode</p>
+                <p className="text-[11px] text-slate-400">Understands your level, attributes, skills & energy mode</p>
               </div>
             </div>
             <button
@@ -140,7 +144,7 @@ Based on your Level ${player.level} profile (${energyLevel.toUpperCase()} mode),
               <Flame className="w-3.5 h-3.5 text-amber-400" /> Mode: {energyLevel.toUpperCase()}
             </span>
             <span className="flex items-center gap-1 text-purple-300">
-              <Layers className="w-3.5 h-3.5 text-purple-400" /> Active: {activeNode.title}
+              <Layers className="w-3.5 h-3.5 text-purple-400" /> {leadSkill ? `Skill: ${leadSkill.name} (${leadSkill.progress || 0})` : `Skills: ${skills.length}`}
             </span>
           </div>
 
