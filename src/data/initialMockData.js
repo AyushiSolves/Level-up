@@ -325,61 +325,92 @@ export const WORLD_STATIONS = [
   }
 ];
 
+export const GEAR_SLOTS = [
+  { key: "head", label: "Face/Head", zIndex: 50 },
+  { key: "body", label: "Body", zIndex: 20 },
+  { key: "hand", label: "Hand/Carry", zIndex: 40 },
+  { key: "wrist", label: "Wrist", zIndex: 30 },
+  { key: "footwear", label: "Footwear", zIndex: 10 }
+];
+
 export const INITIAL_INVENTORY = [
   {
-    id: "outfit-casual",
-    name: "Student Futuristic Hoodie",
-    category: "Outfits",
+    id: "wrist-focus-band",
+    name: "Focus Wristband",
+    slot: "wrist",
+    category: "Wrist",
     price: 3,
     unlocked: false,
     equipped: false,
     rarity: "Common",
-    imageStyle: "from-slate-700/30 to-slate-800/40 border-slate-600/50",
-    description: "Sleek dark hoodie with integrated glowing LED trim."
+    imageUrl: null,
+    imageStyle: "from-amber-500/20 to-slate-800/40 border-amber-500/40",
+    description: "Lightweight biometric band pulsing softly during focus blocks."
   },
   {
-    id: "acc-backpack",
-    name: "Tactical Tech Backpack",
-    category: "Accessories",
+    id: "hand-notebook",
+    name: "Field Notebook",
+    slot: "hand",
+    category: "Hand/Carry",
     price: 9,
     unlocked: false,
     equipped: false,
     rarity: "Common",
+    imageUrl: null,
     imageStyle: "from-blue-600/20 to-slate-800/40 border-blue-500/40",
-    description: "Holds all essential portable dev equipment."
+    description: "Pocket-sized cyber notebook for quick plans and clean thinking."
   },
   {
-    id: "pet-cybercat",
-    name: "Neon Companion Cat",
-    category: "Pets",
+    id: "footwear-sneakers",
+    name: "Sprint Sneakers",
+    slot: "footwear",
+    category: "Footwear",
     price: 18,
     unlocked: false,
     equipped: false,
     rarity: "Rare",
-    imageStyle: "from-violet-500/20 to-indigo-600/30 border-violet-400/50",
-    description: "Loyal synthetic feline companion that purrs when quests finish."
+    imageUrl: null,
+    imageStyle: "from-emerald-500/20 to-slate-800/40 border-emerald-400/50",
+    description: "High-traction neon sneakers built for daily momentum."
   },
   {
-    id: "outfit-explorer",
+    id: "head-focus-cap",
+    name: "Focus Cap",
+    slot: "head",
+    category: "Face/Head",
+    price: 30,
+    unlocked: false,
+    equipped: false,
+    rarity: "Rare",
+    imageUrl: null,
+    imageStyle: "from-indigo-500/20 to-slate-800/40 border-indigo-400/50",
+    description: "Minimalist cyber cap that keeps distractions out of sight."
+  },
+  {
+    id: "body-explorer-jacket",
     name: "Explorer Jacket",
-    category: "Outfits",
+    slot: "body",
+    category: "Body",
     price: 50,
     unlocked: false,
     equipped: false,
     rarity: "Epic",
+    imageUrl: null,
     imageStyle: "from-cyan-500/20 to-blue-600/30 border-cyan-500/50",
     description: "Futuristic weather-proof jacket designed for digital pioneers."
   },
   {
-    id: "acc-glasses",
-    name: "AR HUD Visor",
-    category: "Accessories",
+    id: "head-ar-glasses",
+    name: "AR Visor Glasses",
+    slot: "head",
+    category: "Face/Head",
     price: 100,
     unlocked: false,
     equipped: false,
-    rarity: "Rare",
+    rarity: "Legendary",
+    imageUrl: null,
     imageStyle: "from-cyan-400/20 to-cyan-600/30 border-cyan-400/50",
-    description: "Displays real-time ambient stats and quest markers."
+    description: "Translucent AR glasses projecting real-time quest telemetry."
   }
 ];
 

@@ -4,6 +4,7 @@ import {
   INITIAL_QUESTS,
   INITIAL_SKILLS,
   WORLD_STATIONS,
+  GEAR_SLOTS,
   INITIAL_INVENTORY,
   AI_COACH_PROMPTS
 } from '../data/initialMockData';
@@ -15,6 +16,9 @@ const GameStateContext = createContext();
 export const STORAGE_KEY = 'levelup_v2_data';
 
 const ATTRIBUTE_KEYS = ['intelligence', 'discipline', 'strength', 'creativity', 'communication'];
+const VALID_INVENTORY_IDS = new Set(INITIAL_INVENTORY.map(item => item.id));
+const VALID_SLOT_KEYS = new Set(GEAR_SLOTS.map(slot => slot.key));
+const ITEM_SLOT_MAP = Object.fromEntries(INITIAL_INVENTORY.map(item => [item.id, item.slot]));
 
 const getLocalDateKey = (date = new Date()) => {
   const year = date.getFullYear();
@@ -97,13 +101,25 @@ const loadPersistedState = () => {
       skills: Array.isArray(parsed.skills) ? parsed.skills : [],
       attributes: cleanAttributes,
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks,
-      inventory: {
-        owned: Array.isArray(parsed.inventory?.owned) ? parsed.inventory.owned : [],
-        equipped:
-          parsed.inventory?.equipped && typeof parsed.inventory.equipped === 'object'
-            ? parsed.inventory.equipped
-            : {}
-      },
+      inventory: (() => {
+        const rawOwned = Array.isArray(parsed.inventory?.owned) ? parsed.inventory.owned : [];
+        const owned = rawOwned.filter(id => VALID_INVENTORY_IDS.has(id));
+        const ownedSet = new Set(owned);
+        const equipped = {};
+        if (parsed.inventory?.equipped && typeof parsed.inventory.equipped === 'object') {
+          Object.entries(parsed.inventory.equipped).forEach(([slotKey, itemId]) => {
+            if (
+              VALID_SLOT_KEYS.has(slotKey) &&
+              VALID_INVENTORY_IDS.has(itemId) &&
+              ITEM_SLOT_MAP[itemId] === slotKey &&
+              ownedSet.has(itemId)
+            ) {
+              equipped[slotKey] = itemId;
+            }
+          });
+        }
+        return { owned, equipped };
+      })(),
       history: Array.isArray(parsed.history) ? parsed.history : []
     };
   } catch {
@@ -673,11 +689,12 @@ export const GameStateProvider = ({ children }) => {
     const item = inventory.find(i => i.id === itemId);
     if (!item || !item.unlocked) return;
 
-    const categoryKey = item.category.toLowerCase().replace(/s$/, '');
+    const slotKey = item.slot;
+    if (!VALID_SLOT_KEYS.has(slotKey)) return;
 
     setInventory(prevInv =>
       prevInv.map(i => {
-        if (i.category === item.category) {
+        if (i.slot === slotKey) {
           return { ...i, equipped: i.id === itemId };
         }
         return i;
@@ -688,7 +705,7 @@ export const GameStateProvider = ({ children }) => {
       ...prev,
       equipped: {
         ...prev.equipped,
-        [categoryKey]: itemId
+        [slotKey]: itemId
       }
     }));
 
@@ -700,7 +717,7 @@ export const GameStateProvider = ({ children }) => {
     const item = inventory.find(i => i.id === itemId);
     if (!item || !item.unlocked || !item.equipped) return;
 
-    const categoryKey = item.category.toLowerCase().replace(/s$/, '');
+    const slotKey = item.slot;
 
     setInventory(prevInv =>
       prevInv.map(i => (i.id === itemId ? { ...i, equipped: false } : i))
@@ -708,8 +725,8 @@ export const GameStateProvider = ({ children }) => {
 
     setPlayer(prev => {
       const nextEquipped = { ...(prev.equipped || {}) };
-      if (nextEquipped[categoryKey] === itemId) {
-        delete nextEquipped[categoryKey];
+      if (nextEquipped[slotKey] === itemId) {
+        delete nextEquipped[slotKey];
       }
       return {
         ...prev,
@@ -747,6 +764,7 @@ export const GameStateProvider = ({ children }) => {
         history,
         quests,
         worldStations,
+        gearSlots: GEAR_SLOTS,
         inventory,
         nextShopGoal,
         activeTab,

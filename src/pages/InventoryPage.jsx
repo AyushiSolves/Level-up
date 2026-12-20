@@ -31,7 +31,7 @@ export const InventoryPage = () => {
   const [inspectedItem, setInspectedItem] = useState(null);
   const [justBoughtItem, setJustBoughtItem] = useState(null);
 
-  const categories = ['All', 'Outfits', 'Accessories', 'Pets'];
+  const categories = ['All', 'Face/Head', 'Body', 'Hand/Carry', 'Wrist', 'Footwear'];
 
   const ownedItems = inventory.filter(i => i.unlocked);
   const equippedItems = ownedItems.filter(i => i.equipped);
@@ -332,7 +332,7 @@ export const InventoryPage = () => {
 
                       {/* Cosmetic Preview Box */}
                       <div className="w-full h-24 rounded-xl mb-3 relative overflow-hidden border border-white/10">
-                        <InventoryItemArt itemId={item.id} imageStyle={item.imageStyle} size="card" />
+                        <InventoryItemArt itemId={item.id} imageUrl={item.imageUrl} imageStyle={item.imageStyle} size="card" />
                         {!isDailyUnlocked && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
                             <Lock className="w-5 h-5 text-amber-300" />
@@ -399,7 +399,7 @@ export const InventoryPage = () => {
 
               <div className="py-4 space-y-4">
                 <div className={`w-full h-36 rounded-2xl bg-gradient-to-br ${inspectedItem.imageStyle} border border-white/20 shadow-xl overflow-hidden relative`}>
-                  <InventoryItemArt itemId={inspectedItem.id} imageStyle={inspectedItem.imageStyle} size="modal" />
+                  <InventoryItemArt itemId={inspectedItem.id} imageUrl={inspectedItem.imageUrl} imageStyle={inspectedItem.imageStyle} size="modal" />
                 </div>
 
                 <div>
