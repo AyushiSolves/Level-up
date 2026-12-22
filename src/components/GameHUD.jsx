@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { soundFX } from '../utils/audioFX';
-import sanctuaryBg from '../assets/sanctuary-bg.jpg';
+import { Avatar } from './Avatar';
 
 export const GameHUD = () => {
   const {
@@ -87,14 +87,11 @@ export const GameHUD = () => {
               className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-purple-500 via-pink-500 to-cyan-400 shadow-[0_0_15px_rgba(168,85,247,0.6)] cursor-pointer hover:scale-105 transition-transform shrink-0"
               title="Click to view Hero Profile"
             >
-              <div
-                className="w-full h-full rounded-full bg-slate-900 border border-purple-300/40 overflow-hidden bg-cover bg-no-repeat"
-                style={{
-                  backgroundImage: `url(${sanctuaryBg})`,
-                  backgroundPosition: "3.2% 3.2%",
-                  backgroundSize: "1600%"
-                }}
-              />
+              <div className="w-full h-full rounded-full bg-slate-900 border border-purple-300/40 overflow-hidden flex items-start justify-center pointer-events-none">
+                <div className="scale-[0.44] origin-top -mt-1">
+                  <Avatar size="small" />
+                </div>
+              </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse" />
             </div>
 
@@ -126,7 +123,7 @@ export const GameHUD = () => {
               className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121026]/90 border border-purple-500/40 text-slate-100 text-xs font-heading font-bold shadow-md shadow-purple-950/40 cursor-pointer hover:border-purple-400 transition-colors"
             >
               <span className="text-amber-400 text-xs">👑</span>
-              <span>{player.title || "Dreamer"}</span>
+              <span>{player.title || "Pioneer"}</span>
             </div>
 
             <div

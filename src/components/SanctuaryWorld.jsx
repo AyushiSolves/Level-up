@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { soundFX } from '../utils/audioFX';
-import sanctuaryBg from '../assets/sanctuary-bg.jpg';
+import sanctuaryBg from '../assets/sanctuary-bg-clean.png';
 
 export const SanctuaryWorld = () => {
   const {
