@@ -18,11 +18,11 @@ import {
 const ATTR_ORDER = ['intelligence', 'discipline', 'strength', 'creativity', 'communication'];
 
 const ATTR_TO_CATEGORY = {
-  intelligence: 'Coding',
-  strength: 'Fitness',
+  intelligence: 'Intelligence',
+  discipline: 'Discipline',
+  strength: 'Strength',
   creativity: 'Creativity',
-  communication: 'Communication',
-  discipline: 'Discipline'
+  communication: 'Communication'
 };
 
 const ATTR_PILL_STYLE = {

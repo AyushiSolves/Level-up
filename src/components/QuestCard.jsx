@@ -29,12 +29,11 @@ export const QuestCard = ({ quest }) => {
   const variant = quest.variants ? (quest.variants[energyLevel] || quest.variants.balanced) : null;
   const title = variant ? variant.title : quest.name;
   const description = variant ? variant.description : quest.description;
-  const skillBonus = variant ? variant.skillBonus : quest.skillBonus;
   const linkedSkill = quest.skillId ? skills.find(s => s.id === quest.skillId) || null : null;
   const fallbackAttr =
-    quest.category === 'Coding' || quest.category === 'Knowledge'
+    quest.category === 'Intelligence' || quest.category === 'Coding' || quest.category === 'Knowledge'
       ? 'intelligence'
-      : quest.category === 'Fitness'
+      : quest.category === 'Strength' || quest.category === 'Fitness'
       ? 'strength'
       : quest.category === 'Creativity'
       ? 'creativity'
@@ -92,10 +91,6 @@ export const QuestCard = ({ quest }) => {
 
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-[10px] font-cyber font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-cyan-400 border border-slate-700">
-                {quest.category}
-              </span>
-
               {/* Energy Mode Tag Indicator */}
               <span className={`text-[10px] font-cyber font-bold uppercase px-2 py-0.5 rounded border ${energyTagColor}`}>
                 {energyLevel === 'low' ? '🌱 5-MIN MICRO' : energyLevel === 'high' ? '🔥 HIGH SPRINT' : '⚡ BALANCED'}
@@ -118,11 +113,9 @@ export const QuestCard = ({ quest }) => {
                   Skill: {linkedSkill.name}
                 </span>
               ) : (
-                skillBonus && (
-                  <span className="text-[10px] text-purple-300 font-cyber font-semibold">
-                    {skillBonus}
-                  </span>
-                )
+                <span className="text-[10px] text-slate-400 font-cyber font-semibold bg-slate-800/70 px-2 py-0.5 rounded border border-slate-700/80">
+                  Untagged
+                </span>
               )}
             </div>
 

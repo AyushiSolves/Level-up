@@ -55,8 +55,8 @@ const hydrateAttributes = (totals) => {
 };
 
 const getAttributeForCategory = (category) => {
-  if (category === 'Coding' || category === 'Knowledge') return 'intelligence';
-  if (category === 'Fitness') return 'strength';
+  if (category === 'Intelligence' || category === 'Coding' || category === 'Knowledge') return 'intelligence';
+  if (category === 'Strength' || category === 'Fitness') return 'strength';
   if (category === 'Creativity') return 'creativity';
   if (category === 'Communication') return 'communication';
   return 'discipline';
@@ -506,14 +506,14 @@ export const GameStateProvider = ({ children }) => {
       newQuest.attribute ||
       getAttributeForCategory(newQuest.category);
     const attrKey = ATTRIBUTE_KEYS.includes(rawAttr) ? rawAttr : 'discipline';
-    const defaultCatByAttr = {
-      intelligence: 'Coding',
-      strength: 'Fitness',
+    const ATTR_TO_CATEGORY = {
+      intelligence: 'Intelligence',
+      discipline: 'Discipline',
+      strength: 'Strength',
       creativity: 'Creativity',
-      communication: 'Communication',
-      discipline: 'Discipline'
+      communication: 'Communication'
     };
-    const category = newQuest.category || defaultCatByAttr[attrKey] || 'Discipline';
+    const category = newQuest.category || ATTR_TO_CATEGORY[attrKey] || 'Discipline';
     const attrLabel = INITIAL_PLAYER.attributes[attrKey]?.name || 'Discipline';
 
     const created = {
@@ -523,13 +523,13 @@ export const GameStateProvider = ({ children }) => {
       attribute: attrKey,
       skillId: linkedSkill ? linkedSkill.id : null,
       icon:
-        category === 'Coding'
-          ? 'Code2'
-          : category === 'Fitness'
+        attrKey === 'intelligence'
+          ? category === 'Knowledge'
+            ? 'BookOpen'
+            : 'Code2'
+          : attrKey === 'strength'
           ? 'Dumbbell'
-          : category === 'Knowledge'
-          ? 'BookOpen'
-          : category === 'Creativity'
+          : attrKey === 'creativity'
           ? 'Sparkles'
           : 'Target',
       xp: 1,

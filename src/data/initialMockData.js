@@ -86,7 +86,7 @@ export const INITIAL_QUESTS = [
   {
     id: "q-1",
     name: "Complete 2 Python problems",
-    category: "Coding",
+    category: "Intelligence",
     attribute: "intelligence",
     skillId: "skill-dsa",
     icon: "Code2",
@@ -122,7 +122,7 @@ export const INITIAL_QUESTS = [
   {
     id: "q-2",
     name: "Work out for 15 mins",
-    category: "Fitness",
+    category: "Strength",
     attribute: "strength",
     skillId: null,
     icon: "Dumbbell",
@@ -158,7 +158,7 @@ export const INITIAL_QUESTS = [
   {
     id: "q-3",
     name: "Read 1 tech article",
-    category: "Knowledge",
+    category: "Intelligence",
     attribute: "intelligence",
     skillId: null,
     icon: "BookOpen",
