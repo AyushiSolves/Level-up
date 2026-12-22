@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { ArcadeHallModal } from './ArcadeHallModal';
+import { Avatar } from './Avatar';
 import {
   Home,
   Target,
@@ -71,6 +72,7 @@ export const SanctuaryWorld = () => {
   const nextStationTier = stationModal
     ? stationModal.tiers?.find(t => t.tier === (stationModal.currentTier || 1) + 1)
     : null;
+  const nextIncompleteQuest = quests.find(q => !q.completed) || quests[0] || null;
 
   const handleQuestClick = (quest) => {
     soundFX.playClick();
@@ -106,66 +108,91 @@ export const SanctuaryWorld = () => {
 
       {/* 2. Live Calm-Corner Top HUD */}
       <header className="absolute top-2 inset-x-2 sm:top-3 sm:inset-x-4 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-        {/* Top-Left: Level, XP Bar, Spendable Wallet, Today X/2 */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => {
-              soundFX.playClick();
-              setActiveTab('character');
-            }}
-            title={`Hero Profile: Lv. ${player.level} (${levelProgressXP}/${levelTargetXP} XP)`}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#0c1024]/85 border border-purple-500/45 hover:border-purple-400 backdrop-blur-md shadow-lg cursor-pointer transition-colors"
-          >
-            <span className="font-heading font-black text-xs text-slate-100 whitespace-nowrap">
-              Lv. {player.level}
-            </span>
-            <div className="w-14 sm:w-24 h-1.5 bg-slate-950 border border-purple-500/40 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${xpPercent}%` }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-              />
-            </div>
-            <span className="hidden sm:inline text-[10px] font-mono text-purple-200 whitespace-nowrap">
-              {levelProgressXP}/{levelTargetXP}
-            </span>
-          </button>
+        {/* Top-Left: Level, XP Bar, Spendable Wallet, Today X/2 & Live Missions Trigger */}
+        <div className="flex flex-col items-start gap-1.5 pointer-events-auto max-w-full">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('character');
+              }}
+              title={`Hero Profile: Lv. ${player.level} (${levelProgressXP}/${levelTargetXP} XP)`}
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#0c1024]/85 border border-purple-500/45 hover:border-purple-400 backdrop-blur-md shadow-lg cursor-pointer transition-colors"
+            >
+              <span className="font-heading font-black text-xs text-slate-100 whitespace-nowrap">
+                Lv. {player.level}
+              </span>
+              <div className="w-14 sm:w-24 h-1.5 bg-slate-950 border border-purple-500/40 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 rounded-full"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${xpPercent}%` }}
+                  transition={{ duration: 0.6, ease: 'easeOut' }}
+                />
+              </div>
+              <span className="hidden sm:inline text-[10px] font-mono text-purple-200 whitespace-nowrap">
+                {levelProgressXP}/{levelTargetXP}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('inventory');
+              }}
+              title="Spendable XP Wallet (Open Inventory & Shop)"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#0d1226]/85 border border-amber-500/45 hover:border-amber-400 text-amber-300 text-[11px] sm:text-xs font-heading font-bold backdrop-blur-md shadow-lg cursor-pointer transition-colors"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+              <span>{spendableXP} XP</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.playClick();
+                setActiveTab('quests');
+              }}
+              title={
+                isDailyUnlocked
+                  ? `2/2 today (${todayXP} completed) — Shop & Arcade unlocked`
+                  : `${Math.min(todayXP, dailyGoal)}/${dailyGoal} today — Complete 2 tasks to unlock Shop & Arcade`
+              }
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-heading font-bold backdrop-blur-md shadow-lg cursor-pointer transition-colors border ${
+                isDailyUnlocked
+                  ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300 hover:border-emerald-300'
+                  : 'bg-[#0d1226]/85 border-cyan-500/45 text-cyan-300 hover:border-cyan-400'
+              }`}
+            >
+              <Target className={`w-3.5 h-3.5 shrink-0 ${isDailyUnlocked ? 'text-emerald-400' : 'text-cyan-400'}`} />
+              <span>Today: {Math.min(todayXP, dailyGoal)}/{dailyGoal}</span>
+              {isDailyUnlocked && <Check className="w-3 h-3 text-emerald-400 shrink-0" />}
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={() => {
               soundFX.playClick();
-              setActiveTab('inventory');
+              if (nextIncompleteQuest && !nextIncompleteQuest.completed) {
+                handleQuestClick(nextIncompleteQuest);
+              } else {
+                setActiveTab('quests');
+              }
             }}
-            title="Spendable XP Wallet (Open Inventory & Shop)"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#0d1226]/85 border border-amber-500/45 hover:border-amber-400 text-amber-300 text-[11px] sm:text-xs font-heading font-bold backdrop-blur-md shadow-lg cursor-pointer transition-colors"
+            title="Open next daily task or Missions Terminal"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0c1024]/80 border border-slate-700/75 hover:border-cyan-400/70 text-[10px] sm:text-[11px] font-sans text-slate-200 backdrop-blur-md shadow-md cursor-pointer transition-colors max-w-[260px] sm:max-w-[320px]"
           >
-            <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
-            <span>{spendableXP} XP</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundFX.playClick();
-              setActiveTab('quests');
-            }}
-            title={
-              isDailyUnlocked
-                ? `2/2 today (${todayXP} completed) — Shop & Arcade unlocked`
-                : `${Math.min(todayXP, dailyGoal)}/${dailyGoal} today — Complete 2 tasks to unlock Shop & Arcade`
-            }
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-heading font-bold backdrop-blur-md shadow-lg cursor-pointer transition-colors border ${
-              isDailyUnlocked
-                ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300 hover:border-emerald-300'
-                : 'bg-[#0d1226]/85 border-cyan-500/45 text-cyan-300 hover:border-cyan-400'
-            }`}
-          >
-            <Target className={`w-3.5 h-3.5 shrink-0 ${isDailyUnlocked ? 'text-emerald-400' : 'text-cyan-400'}`} />
-            <span>Today: {Math.min(todayXP, dailyGoal)}/{dailyGoal}</span>
-            {isDailyUnlocked && <Check className="w-3 h-3 text-emerald-400 shrink-0" />}
+            <span className="font-cyber font-bold text-cyan-300 uppercase shrink-0">
+              {nextIncompleteQuest && !nextIncompleteQuest.completed ? 'Next Task:' : 'Missions:'}
+            </span>
+            <span className="truncate">
+              {nextIncompleteQuest && !nextIncompleteQuest.completed
+                ? nextIncompleteQuest.name
+                : 'All starter tasks done — Open terminal'}
+            </span>
           </button>
         </div>
 
@@ -345,52 +372,8 @@ export const SanctuaryWorld = () => {
         </div>
       </header>
 
-      {/* 3. Interactive World Hotspots & Floating Nova Companion */}
+      {/* 3. Realigned World Hotspots, Layered Platform Avatar & Floating Nova Companion */}
       <div className="absolute inset-0 z-20 pointer-events-auto">
-        {/* Top-Left: Daily Quests Card Hotspot */}
-        <div
-          className="absolute group transition-all"
-          style={{ left: '2%', top: '13.5%', width: '22%', height: '29%' }}
-        >
-          <div className="w-full h-full flex flex-col justify-between py-1 relative">
-            <button
-              type="button"
-              onClick={() => {
-                soundFX.playClick();
-                setActiveTab('quests');
-              }}
-              title="View all quests in Mission Terminal"
-              className="absolute top-1 right-2 w-16 h-6 rounded-md hover:bg-purple-500/20 cursor-pointer transition-colors"
-            />
-            <div
-              onClick={() => handleQuestClick(quests[0] || { name: 'Complete 2 Python problems', category: 'Coding' })}
-              title="Click to solve Python problems"
-              className="mt-7 w-full h-8 rounded-lg hover:bg-cyan-500/20 cursor-pointer transition-all border border-transparent hover:border-cyan-400/50 flex items-center justify-between px-2"
-            />
-            <div
-              onClick={() => handleQuestClick(quests[1] || { name: 'Work out for 15 mins', category: 'Fitness' })}
-              title="Click to complete workout"
-              className="w-full h-8 rounded-lg hover:bg-emerald-500/20 cursor-pointer transition-all border border-transparent hover:border-emerald-400/50 flex items-center justify-between px-2"
-            />
-            <div
-              onClick={() => handleQuestClick(quests[2] || { name: 'Read 1 tech article', category: 'Knowledge' })}
-              title="Click to read tech article"
-              className="w-full h-8 rounded-lg hover:bg-amber-500/20 cursor-pointer transition-all border border-transparent hover:border-amber-400/50 flex items-center justify-between px-2"
-            />
-          </div>
-        </div>
-
-        {/* Top-Right: Active Mission Card Hotspot → goes to Quests */}
-        <div
-          onClick={() => {
-            soundFX.playClick();
-            setActiveTab('quests');
-          }}
-          title="Active Mission: View all active quests"
-          className="hidden sm:block absolute rounded-2xl hover:bg-cyan-500/15 border border-transparent hover:border-cyan-400/50 cursor-pointer transition-all"
-          style={{ right: '2%', top: '13.5%', width: '18%', height: '18%' }}
-        />
-
         {/* Far-Left: Arcade Console */}
         <div
           onClick={() => {
@@ -402,8 +385,8 @@ export const SanctuaryWorld = () => {
               ? "Play Cyber Runner 2099 & Neural Hack Mini-Games"
               : `Arcade Hall locked (${todayXP}/${dailyGoal} tasks today)`
           }
-          className="absolute rounded-2xl hover:scale-105 hover:bg-purple-500/20 border border-transparent hover:border-purple-400/60 cursor-pointer transition-all group"
-          style={{ left: '4.5%', top: '46%', width: '13%', height: '38%' }}
+          className="hidden sm:block absolute rounded-2xl hover:scale-105 hover:bg-purple-500/20 border border-transparent hover:border-purple-400/60 cursor-pointer transition-all group"
+          style={{ left: '2.5%', top: '43%', width: '16%', height: '36%' }}
         >
           <span
             className={`opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity border ${
@@ -416,7 +399,7 @@ export const SanctuaryWorld = () => {
           </span>
         </div>
 
-        {/* Mid-Left: Study Archives Building */}
+        {/* Left Mansion: Study Archives */}
         <div
           onClick={() => {
             soundFX.playClick();
@@ -427,8 +410,8 @@ export const SanctuaryWorld = () => {
             }
           }}
           title="Study Archives: Knowledge & Reading Starter"
-          className="absolute rounded-2xl hover:scale-105 hover:bg-amber-500/15 border border-transparent hover:border-amber-400/60 cursor-pointer transition-all group"
-          style={{ left: '22%', top: '33%', width: '12%', height: '39%' }}
+          className="hidden sm:block absolute rounded-2xl hover:scale-105 hover:bg-amber-500/15 border border-transparent hover:border-amber-400/60 cursor-pointer transition-all group"
+          style={{ left: '7.5%', top: '16%', width: '23.5%', height: '31%' }}
         >
           <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-amber-950/90 border border-amber-400 text-amber-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
             [OPEN STUDY ARCHIVES]
@@ -446,28 +429,29 @@ export const SanctuaryWorld = () => {
             }
           }}
           title="Cyber Dev Station: Coding Mission Starter"
-          className="absolute rounded-2xl hover:scale-105 hover:bg-cyan-500/20 border border-transparent hover:border-cyan-400/60 cursor-pointer transition-all group"
-          style={{ left: '36%', top: '38%', width: '12.5%', height: '36%' }}
+          className="hidden sm:block absolute rounded-2xl hover:scale-105 hover:bg-cyan-500/20 border border-transparent hover:border-cyan-400/60 cursor-pointer transition-all group"
+          style={{ left: '31.5%', top: '37%', width: '14%', height: '27%' }}
         >
           <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-cyan-950/90 border border-cyan-400 text-cyan-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
             [OPEN CYBER DEV STATION]
           </span>
         </div>
 
-        {/* Center: Central Player Avatar Hotspot */}
-        <div
+        {/* Center Platform: Live Layered Hero Avatar */}
+        <button
+          type="button"
           onClick={() => {
             soundFX.playClick();
             setActiveTab('character');
           }}
-          title="Hero: Character Customization & 5 Attributes"
-          className="absolute rounded-2xl hover:scale-105 hover:bg-purple-500/20 border border-transparent hover:border-purple-400/50 cursor-pointer transition-all group"
-          style={{ left: '47%', top: '40%', width: '8.5%', height: '44%' }}
+          title="Hero: View Character Gear & 5 Attributes"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[17.5%] h-[34%] aspect-[220/300] cursor-pointer group flex items-end justify-center rounded-2xl focus:outline-none"
         >
-          <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-slate-950/90 border border-purple-400 text-purple-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
-            [HERO ATTRIBUTES]
+          <Avatar size="large" variant="sanctuary" />
+          <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-slate-950/90 border border-purple-400 text-purple-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
+            [HERO PROFILE &amp; GEAR]
           </span>
-        </div>
+        </button>
 
         {/* Floating Live Nova AI Companion Button in Open Sky */}
         <motion.button
@@ -479,7 +463,7 @@ export const SanctuaryWorld = () => {
             setAiModalOpen(true);
           }}
           title={novaSpeech}
-          className="absolute top-24 right-2.5 sm:top-[20%] sm:right-[16%] z-25 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#0c1228]/90 border border-cyan-400/55 hover:border-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.25)] backdrop-blur-md cursor-pointer transition-colors max-w-[230px]"
+          className="absolute top-[124px] right-2.5 sm:top-[20%] sm:right-[16%] z-25 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#0c1228]/90 border border-cyan-400/55 hover:border-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.25)] backdrop-blur-md cursor-pointer transition-colors max-w-[220px]"
         >
           <span className="relative flex items-center justify-center w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-400/40 shrink-0">
             <Bot className="w-4 h-4 text-cyan-300" />
@@ -495,7 +479,7 @@ export const SanctuaryWorld = () => {
           </span>
         </motion.button>
 
-        {/* Mid-Right: Training Station */}
+        {/* Mid-Right: Training Pavilion */}
         <div
           onClick={() => {
             soundFX.playClick();
@@ -505,9 +489,9 @@ export const SanctuaryWorld = () => {
               setStationModal(fitnessStation);
             }
           }}
-          title="Training Station: Physical Vitality & Athletics"
-          className="absolute rounded-2xl hover:scale-105 hover:bg-cyan-500/20 border border-transparent hover:border-cyan-400/60 cursor-pointer transition-all group"
-          style={{ left: '68%', top: '44%', width: '14%', height: '32%' }}
+          title="Training Pavilion: Physical Vitality & Athletics"
+          className="hidden sm:block absolute rounded-2xl hover:scale-105 hover:bg-cyan-500/20 border border-transparent hover:border-cyan-400/60 cursor-pointer transition-all group"
+          style={{ left: '67.5%', top: '47%', width: '17.5%', height: '22%' }}
         >
           <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-cyan-950/90 border border-cyan-400 text-cyan-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
             [OPEN TRAINING RIG]
@@ -520,9 +504,9 @@ export const SanctuaryWorld = () => {
             soundFX.playClick();
             setStationModal(plantStation);
           }}
-          title="Astral Flora: Daily Consistency & Focus Lore"
-          className="absolute rounded-2xl hover:scale-105 hover:bg-emerald-500/20 border border-transparent hover:border-emerald-400/60 cursor-pointer transition-all group"
-          style={{ left: '84%', top: '44%', width: '13%', height: '34%' }}
+          title="Astral Flora Dome: Daily Consistency & Focus Lore"
+          className="hidden sm:block absolute rounded-2xl hover:scale-105 hover:bg-emerald-500/20 border border-transparent hover:border-emerald-400/60 cursor-pointer transition-all group"
+          style={{ left: '84%', top: '44%', width: '14%', height: '29%' }}
         >
           <span className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-[10px] font-cyber font-bold tracking-wider whitespace-nowrap shadow-xl transition-opacity">
             [INSPECT ASTRAL FLORA]
@@ -533,7 +517,7 @@ export const SanctuaryWorld = () => {
       {/* 4. Responsive 5-Tab Bottom Navigation Dock */}
       <nav
         aria-label="Sanctuary navigation"
-        className="absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[3.2%] sm:w-[56%] sm:max-w-[770px] z-30 flex justify-center pointer-events-none"
+        className="absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[4.5%] sm:w-[54%] sm:max-w-[750px] z-30 flex justify-center pointer-events-none"
       >
         <div className="w-full flex items-center justify-between gap-1 sm:gap-1.5 px-1.5 py-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-[#0c1024]/90 sm:bg-[#0c1024]/75 border border-purple-500/35 backdrop-blur-xl shadow-2xl shadow-black/70 pointer-events-auto">
           {navItems.map((item) => {

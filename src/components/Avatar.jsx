@@ -144,8 +144,10 @@ const AVATAR_GEAR_LAYERS = {
 /**
  * Avatar — renders a fixed 220x300 base character with transparent stacked gear layers.
  * Supports both inline SVG overlays and future PNG/SVG `item.imageUrl` overlays seamlessly.
+ * `variant="card"` (default) renders the framed profile card; `variant="sanctuary"` renders
+ * a transparent layered character suitable for standing directly on the sanctuary platform.
  */
-export const Avatar = ({ size = 'large' }) => {
+export const Avatar = ({ size = 'large', variant = 'card' }) => {
   const { player, inventory, characterReacting } = useGameState();
 
   const W = size === 'large' ? 220 : 130;
@@ -157,6 +159,113 @@ export const Avatar = ({ size = 'large' }) => {
     if (!equippedId) return null;
     return inventory.find(item => item.id === equippedId && item.unlocked) || null;
   }).filter(Boolean);
+
+  const characterLayers = (
+    <>
+      {/* Layer 0: Fixed Base Character (220x300) */}
+      <svg viewBox="0 0 220 300" className="absolute inset-0 w-full h-full pointer-events-none" aria-label="Hero Base Character">
+        {/* Floor shadow */}
+        <ellipse cx="110" cy="284" rx="48" ry="8" fill="#0ea5e9" opacity="0.25" />
+
+        {/* Base Shoes */}
+        <path d="M 81 264 L 100 264 L 101 277 Q 88 281 77 276 Z" fill="#0f172a" stroke="#475569" strokeWidth="1.2" />
+        <path d="M 120 264 L 139 264 L 143 276 Q 132 281 119 277 Z" fill="#0f172a" stroke="#475569" strokeWidth="1.2" />
+
+        {/* Legs / Pants */}
+        <path d="M 88 188 L 83 265 L 99 265 L 104 188 Z" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+        <path d="M 116 188 L 121 265 L 137 265 L 132 188 Z" fill="#1e293b" stroke="#334155" strokeWidth="1" />
+
+        {/* Arms (short base sleeves + skin forearms + hands) */}
+        <path d="M 78 122 L 66 150 L 76 154 L 86 132 Z" fill="#1e293b" />
+        <path d="M 66 150 L 55 178 L 64 182 L 75 154 Z" fill="#f3c6a5" />
+        <ellipse cx="57" cy="186" rx="6.5" ry="7.5" fill="#f3c6a5" />
+
+        <path d="M 142 122 L 154 150 L 144 154 L 134 132 Z" fill="#1e293b" />
+        <path d="M 154 150 L 165 178 L 156 182 L 145 154 Z" fill="#f3c6a5" />
+        <ellipse cx="163" cy="186" rx="6.5" ry="7.5" fill="#f3c6a5" />
+
+        {/* Neck & Base Tee Torso */}
+        <rect x="102" y="96" width="16" height="20" rx="6" fill="#eab896" />
+        <path d="M 78 118 Q 110 110 142 118 L 136 190 Q 110 194 84 190 Z" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
+        <path d="M 96 142 L 124 142" stroke="#22d3ee" strokeWidth="1.4" opacity="0.55" strokeLinecap="round" />
+
+        {/* Hair back */}
+        <ellipse cx="110" cy="60" rx="31" ry="34" fill="#1e1b4b" />
+
+        {/* Ears */}
+        <ellipse cx="81" cy="68" rx="4" ry="7" fill="#eab896" />
+        <ellipse cx="139" cy="68" rx="4" ry="7" fill="#eab896" />
+
+        {/* Face */}
+        <ellipse cx="110" cy="66" rx="26" ry="30" fill="#f7cfb2" />
+
+        {/* Eyes & Brows */}
+        <path d="M 93 58 Q 99 55 105 58" stroke="#1e1b4b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M 115 58 Q 121 55 127 58" stroke="#1e1b4b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <ellipse cx="99" cy="67" rx="3.4" ry="4.2" fill="#0f172a" />
+        <ellipse cx="121" cy="67" rx="3.4" ry="4.2" fill="#0f172a" />
+        <circle cx="100" cy="65.5" r="1.1" fill="#ffffff" />
+        <circle cx="122" cy="65.5" r="1.1" fill="#ffffff" />
+
+        {/* Smile */}
+        <path d="M 103 80 Q 110 86 117 80" stroke="#b45309" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+
+        {/* Hair front bangs */}
+        <path
+          d="M 82 58 C 82 32 138 32 138 58 C 128 45 118 44 110 50 C 102 44 92 46 82 58 Z"
+          fill="#1e1b4b"
+        />
+        <path
+          d="M 92 39 Q 110 33 128 40"
+          stroke="#4f46e5"
+          strokeWidth="1.3"
+          fill="none"
+          opacity="0.7"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Equipped Gear Overlay Layers (SVG or PNG/imageUrl) */}
+      {equippedLayers.map(item =>
+        item.imageUrl ? (
+          <img
+            key={item.id}
+            src={item.imageUrl}
+            alt={item.name}
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+            draggable={false}
+          />
+        ) : AVATAR_GEAR_LAYERS[item.id] ? (
+          <svg
+            key={item.id}
+            viewBox="0 0 220 300"
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            aria-label={item.name}
+          >
+            {AVATAR_GEAR_LAYERS[item.id]}
+          </svg>
+        ) : null
+      )}
+    </>
+  );
+
+  if (variant === 'sanctuary') {
+    return (
+      <motion.div
+        animate={{
+          y: characterReacting ? [0, -10, 0] : [0, -4, 0],
+          scale: characterReacting ? [1, 1.06, 1] : 1
+        }}
+        transition={{
+          y: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+          scale: { duration: 0.45 }
+        }}
+        className="relative w-full h-full drop-shadow-[0_12px_22px_rgba(6,182,212,0.45)]"
+      >
+        {characterLayers}
+      </motion.div>
+    );
+  }
 
   return (
     <div className="relative flex flex-col items-center justify-center">
@@ -214,90 +323,7 @@ export const Avatar = ({ size = 'large' }) => {
           }}
         />
 
-        {/* Layer 0: Fixed Base Character (220x300) */}
-        <svg viewBox="0 0 220 300" className="absolute inset-0 w-full h-full pointer-events-none" aria-label="Hero Base Character">
-          {/* Floor shadow */}
-          <ellipse cx="110" cy="284" rx="48" ry="8" fill="#0ea5e9" opacity="0.2" />
-
-          {/* Base Shoes */}
-          <path d="M 81 264 L 100 264 L 101 277 Q 88 281 77 276 Z" fill="#0f172a" stroke="#475569" strokeWidth="1.2" />
-          <path d="M 120 264 L 139 264 L 143 276 Q 132 281 119 277 Z" fill="#0f172a" stroke="#475569" strokeWidth="1.2" />
-
-          {/* Legs / Pants */}
-          <path d="M 88 188 L 83 265 L 99 265 L 104 188 Z" fill="#1e293b" stroke="#334155" strokeWidth="1" />
-          <path d="M 116 188 L 121 265 L 137 265 L 132 188 Z" fill="#1e293b" stroke="#334155" strokeWidth="1" />
-
-          {/* Arms (short base sleeves + skin forearms + hands) */}
-          <path d="M 78 122 L 66 150 L 76 154 L 86 132 Z" fill="#1e293b" />
-          <path d="M 66 150 L 55 178 L 64 182 L 75 154 Z" fill="#f3c6a5" />
-          <ellipse cx="57" cy="186" rx="6.5" ry="7.5" fill="#f3c6a5" />
-
-          <path d="M 142 122 L 154 150 L 144 154 L 134 132 Z" fill="#1e293b" />
-          <path d="M 154 150 L 165 178 L 156 182 L 145 154 Z" fill="#f3c6a5" />
-          <ellipse cx="163" cy="186" rx="6.5" ry="7.5" fill="#f3c6a5" />
-
-          {/* Neck & Base Tee Torso */}
-          <rect x="102" y="96" width="16" height="20" rx="6" fill="#eab896" />
-          <path d="M 78 118 Q 110 110 142 118 L 136 190 Q 110 194 84 190 Z" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
-          <path d="M 96 142 L 124 142" stroke="#22d3ee" strokeWidth="1.4" opacity="0.55" strokeLinecap="round" />
-
-          {/* Hair back */}
-          <ellipse cx="110" cy="60" rx="31" ry="34" fill="#1e1b4b" />
-
-          {/* Ears */}
-          <ellipse cx="81" cy="68" rx="4" ry="7" fill="#eab896" />
-          <ellipse cx="139" cy="68" rx="4" ry="7" fill="#eab896" />
-
-          {/* Face */}
-          <ellipse cx="110" cy="66" rx="26" ry="30" fill="#f7cfb2" />
-
-          {/* Eyes & Brows */}
-          <path d="M 93 58 Q 99 55 105 58" stroke="#1e1b4b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <path d="M 115 58 Q 121 55 127 58" stroke="#1e1b4b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <ellipse cx="99" cy="67" rx="3.4" ry="4.2" fill="#0f172a" />
-          <ellipse cx="121" cy="67" rx="3.4" ry="4.2" fill="#0f172a" />
-          <circle cx="100" cy="65.5" r="1.1" fill="#ffffff" />
-          <circle cx="122" cy="65.5" r="1.1" fill="#ffffff" />
-
-          {/* Smile */}
-          <path d="M 103 80 Q 110 86 117 80" stroke="#b45309" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-
-          {/* Hair front bangs */}
-          <path
-            d="M 82 58 C 82 32 138 32 138 58 C 128 45 118 44 110 50 C 102 44 92 46 82 58 Z"
-            fill="#1e1b4b"
-          />
-          <path
-            d="M 92 39 Q 110 33 128 40"
-            stroke="#4f46e5"
-            strokeWidth="1.3"
-            fill="none"
-            opacity="0.7"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        {/* Equipped Gear Overlay Layers (SVG or PNG/imageUrl) */}
-        {equippedLayers.map(item =>
-          item.imageUrl ? (
-            <img
-              key={item.id}
-              src={item.imageUrl}
-              alt={item.name}
-              className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-              draggable={false}
-            />
-          ) : AVATAR_GEAR_LAYERS[item.id] ? (
-            <svg
-              key={item.id}
-              viewBox="0 0 220 300"
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              aria-label={item.name}
-            >
-              {AVATAR_GEAR_LAYERS[item.id]}
-            </svg>
-          ) : null
-        )}
+        {characterLayers}
 
         {/* Bottom gradient blend */}
         <div
